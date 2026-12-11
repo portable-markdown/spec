@@ -16,3 +16,7 @@ This repository holds the specification of the format. It is a draft: anything h
 ## Implementations
 
 The reference implementation is [`pmd-rs`](https://github.com/portable-markdown/pmd-rs).
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE).
