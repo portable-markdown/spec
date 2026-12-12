@@ -5,7 +5,7 @@ lang: en
 %PMD:body
 # A page that does not move {#top .title}
 
-*A sample for the first slice of the layout engine: headings, paragraphs, quotes, notes, code and page breaks.*
+*A sample of running text: headings, paragraphs, quotes, notes, code and page breaks.*
 
 ::: contents
 ## Contents
@@ -15,7 +15,7 @@ lang: en
 | [Why fixed layout](#why) | :page{of=why} |
 | [How a line is broken](#how) | :page{of=how} |
 | [Pagination](#pagination) | :page{of=pagination} |
-| [The last paragraph group](#last) | :page{of=last} |
+| [Letters and symbols](#letters) | :page{of=letters} |
 :::
 
 ## Why fixed layout {#why}
@@ -59,159 +59,60 @@ fn div_round(num: i128, den: i128) -> i64 {
 
 ## Pagination {#pagination}
 
-The body is laid out as one long column and then cut into pages. A cut never leaves a
+The body is laid out as one long strip and then cut into pages. A cut never leaves a
 single line of a paragraph alone at the top or the bottom of a page, and a heading stays
 with the paragraph that follows it.
 
-### Paragraph group 1
+### Where a page may end
+
+A page may end between two blocks, between two lines of a paragraph, or between two rows of
+a table. It never ends inside a line, an image or a table row. A block can ask to stay whole
+with `break-inside: avoid`, and a `page-break` directive, like the one above this section,
+ends a page wherever it stands.
+
+### Lines that stay together
+
+Two properties keep a paragraph from leaving a line behind. `orphans` is the least number of
+lines that may stay at the bottom of a page, and `widows` the least that may start the next
+one. Both are 2 unless the style says otherwise, so a paragraph of three lines is never cut.
+
+A heading asks for no cut after it, so it is never the last thing on a page.
+
+### What a cut leaves behind
+
+The space between two blocks is dropped where a page ends between them, so a page never
+starts with a gap. A box that is cut keeps its sides, its padding and its background on both
+pages, and has its top and bottom borders only where it really starts and ends. A table that
+goes on starts with its header rows again. What is left of a page stays empty: nothing is
+stretched to fill it.
+
+### Columns
+
+A block can lay its content out in columns side by side. Each column is filled as a page is,
+by the same rules, and the columns are made equal where the text stops before the page is
+full.
+
+### Page numbers in the text
+
+The contents at the start of this document is an ordinary table. Each entry holds a link and
+a page reference, written `:page{of=letters}`, and layout puts the number of the page in its
+place. A number takes room, and room decides where lines end, so layout runs again until
+every number names the page that its target is on.
+
+### Arithmetic, not judgement
+
+Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
+heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
+machines that have never met agree on every position, to the thousandth of a point.
+
+### Letters and symbols {#letters}
 
 The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
 it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
 waltz across the bad nymph's fjord before the quiz begins.
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
-
-### Paragraph group 2
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
 
 Accents and symbols come from the same embedded faces: café, naïve, façade, Ærøskøbing,
 mañana, über, 20 € and 15 % — with “curly quotes” and an ellipsis… to finish.
-
-### Paragraph group 3
-
-Accents and symbols come from the same embedded faces: café, naïve, façade, Ærøskøbing,
-mañana, über, 20 € and 15 % — with “curly quotes” and an ellipsis… to finish.
-
-The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
-it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
-waltz across the bad nymph's fjord before the quiz begins.
-
-### Paragraph group 4
-
-The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
-it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
-waltz across the bad nymph's fjord before the quiz begins.
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
-
-### Paragraph group 5
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
-
-Accents and symbols come from the same embedded faces: café, naïve, façade, Ærøskøbing,
-mañana, über, 20 € and 15 % — with “curly quotes” and an ellipsis… to finish.
-
-### Paragraph group 6
-
-Accents and symbols come from the same embedded faces: café, naïve, façade, Ærøskøbing,
-mañana, über, 20 € and 15 % — with “curly quotes” and an ellipsis… to finish.
-
-The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
-it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
-waltz across the bad nymph's fjord before the quiz begins.
-
-### Paragraph group 7
-
-The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
-it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
-waltz across the bad nymph's fjord before the quiz begins.
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
-
-### Paragraph group 8
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
-
-Accents and symbols come from the same embedded faces: café, naïve, façade, Ærøskøbing,
-mañana, über, 20 € and 15 % — with “curly quotes” and an ellipsis… to finish.
-
-### Paragraph group 9
-
-Accents and symbols come from the same embedded faces: café, naïve, façade, Ærøskøbing,
-mañana, über, 20 € and 15 % — with “curly quotes” and an ellipsis… to finish.
-
-The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
-it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
-waltz across the bad nymph's fjord before the quiz begins.
-
-### Paragraph group 10
-
-The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
-it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
-waltz across the bad nymph's fjord before the quiz begins.
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
-
-### Paragraph group 11
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
-
-Accents and symbols come from the same embedded faces: café, naïve, façade, Ærøskøbing,
-mañana, über, 20 € and 15 % — with “curly quotes” and an ellipsis… to finish.
-
-### Paragraph group 12
-
-Accents and symbols come from the same embedded faces: café, naïve, façade, Ærøskøbing,
-mañana, über, 20 € and 15 % — with “curly quotes” and an ellipsis… to finish.
-
-The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
-it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
-waltz across the bad nymph's fjord before the quiz begins.
-
-### Paragraph group 13
-
-The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
-it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
-waltz across the bad nymph's fjord before the quiz begins.
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
-
-### Paragraph group 14
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
-
-Accents and symbols come from the same embedded faces: café, naïve, façade, Ærøskøbing,
-mañana, über, 20 € and 15 % — with “curly quotes” and an ellipsis… to finish.
-
-### Paragraph group 15
-
-Accents and symbols come from the same embedded faces: café, naïve, façade, Ærøskøbing,
-mañana, über, 20 € and 15 % — with “curly quotes” and an ellipsis… to finish.
-
-The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
-it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
-waltz across the bad nymph's fjord before the quiz begins.
-
-### Paragraph group 16 {#last}
-
-The quick brown fox jumps over the lazy dog, and the five boxing wizards jump quickly after
-it. Sphinx of black quartz, judge my vow. Pack my box with five dozen liquor jugs, then
-waltz across the bad nymph's fjord before the quiz begins.
-
-Typesetting is mostly arithmetic. A line is a sum of advances, a page is a sum of line
-heights, and the only judgement is where to stop adding. *When the arithmetic is exact*, two
-machines that have never met agree on every position, to the thousandth of a point.
 %PMD:style
 /* Fonts: Noto Serif and Noto Sans Mono, subsets for Latin text.
    Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic).
