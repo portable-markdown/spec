@@ -41,7 +41,7 @@ Sections appear in this order:
 | `%PMD:signature <arguments>` | no | Reserved |
 | `%PMD:end` | yes | Nothing. It is the last line, followed by a newline |
 
-No content line may begin with `%PMD:`. In body text, write `\%PMD:`.
+No content line may begin with `%PMD:`. In body text, write `\%PMD:`. A code block shows such a line in the same way (section 3.1).
 
 ### 2.1 Meta
 
@@ -156,6 +156,7 @@ A block starts at the first column of its container. Blank lines separate blocks
 Rules that differ from CommonMark:
 
 - **List items:** content after the first line is indented by exactly the width of the item's marker: two spaces under `- `, three under `1. `. There is no lazy continuation.
+- **Code blocks:** the text of a code block is its lines as they are written, with one exception, so that a code block can show a section marker: a line that begins with one or more backslashes and then `%PMD:` holds one backslash fewer. `\%PMD:end` is the line `%PMD:end`, and `\\%PMD:end` is the line `\%PMD:end`.
 - **Indentation:** any other indented line is an error (`bad-indent`). There are no indented code blocks.
 - **List markers:** a line beginning with `* ` or `+ ` is an error (`bad-list-marker`).
 - **Paragraphs:** a paragraph ends at a blank line or at the start of any other block. An ordered list interrupts a paragraph only if it starts at 1.
