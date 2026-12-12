@@ -30,7 +30,7 @@ The rules in this document are layout version 1. The layout version is separate 
 | Reader | Nothing. A program that wants the content parses the body and ignores style. |
 | Compiler | Everything. It runs layout and records the result in the layout section (section 10). |
 | Verifier | Everything. It runs layout again and compares the result with the recorded one. |
-| Viewer | Fonts, shaping (section 6.4), measuring (section 6.5) and the layout section. It paints each word and box where the section says. It does not read the style section, and it does not break lines, size boxes or cut pages. |
+| Viewer | Fonts, shaping (section 6.4), measuring (section 6.5), how an image is painted (section 5) and the layout section. It paints each word and box where the section says. It does not read the style section, and it does not break lines, size boxes or cut pages. |
 
 ## 2. Units
 
@@ -250,7 +250,15 @@ An image is an embedded asset with the media type `image/png`, `image/jpeg` or `
 
 A PNG decodes to the same pixels everywhere. A JPEG may differ by a small amount per pixel between decoders, which does not affect layout.
 
-Which SVG features a renderer must support is not yet specified.
+An image is painted as one still picture, from its asset alone. Nothing in it moves or runs, so a page stays the same while it is shown.
+
+- **Animated PNG:** a PNG that holds an animation, as the third edition of the PNG specification allows, is painted as its static image. That is the image of its `IDAT` chunks, which a decoder with no support for animation shows.
+- **Script and animation:** an SVG image is painted as it would be if it held no script and no animation. No script is run, whether it is in a `script` element or in an attribute such as `onload`. No animation is played, whether it is written as an element such as `animate` or `set`, or in CSS.
+- **References:** nothing comes from outside the file (section 1), and an SVG image takes nothing from outside its own asset either. A reference in it to an image, a style sheet, a font or anything else that the asset does not hold is not followed, even if it names another asset of the file.
+
+An image with an animation, a script or such a reference is not an error. It is painted by these rules.
+
+Which SVG features a renderer must support is not yet specified. The rules above hold whatever they are.
 
 ### 5.1 Form fields
 
@@ -651,7 +659,7 @@ For running text the section is about two to three times as long as the text it 
 - **Line breaking quality:** first-fit breaking is simple and fast, but an optimal method gives better justified text. So would hyphenation, at the cost of shipping dictionaries.
 - **Monospace code:** whether `pre` and `code` should require their own `font-family`.
 - **A modern image format:** JPEG XL or WebP as an option beside PNG and JPEG, for smaller files. Either adds a decoder to every viewer and a conversion step to PDF export.
-- **SVG profile:** the subset of SVG a renderer must paint identically.
+- **SVG profile:** the subset of SVG a renderer must paint identically. Section 5 fixes only that an SVG image runs no script, plays no animation and takes nothing from outside its asset.
 - **More about numbers:** the unit of a column is declared but not shown. Negative numbers in brackets, groups of other sizes, and digits other than `0` to `9` have no property. Nothing stops a style from giving `number-decimal` and `number-group` the same mark.
 - **Column widths:** a style cannot give a column a fixed width or a share of the table's width. Section 7.2 works every width out from the cells.
 - **Tables across pages:** a row is never cut, so a row taller than a page overflows it. A table has no rows that are repeated at the bottom of each page, and nothing says on a continuation that the table goes on.
