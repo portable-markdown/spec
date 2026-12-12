@@ -55,6 +55,7 @@ These keys have a fixed meaning. Any other key may be used, and has none.
 | `author` | One author. | Any number, one per author |
 | `date` | The date of the document: `YYYY-MM-DD`, optionally followed by a time and a zone, as in `2026-10-05T14:30:00Z` or `2026-10-05T14:30:00+02:00`. | At most one |
 | `lang` | The language of the body, as a language tag such as `en` or `pt-BR`. | At most one |
+| `dir` | The direction of the body: `ltr` if its text reads from left to right, `rtl` if it reads from right to left. Without it, the body is `ltr`. | At most one |
 | `subject` | What the document is about, in a sentence. | At most one |
 | `keyword` | One keyword or phrase. | Any number, one per keyword |
 
@@ -167,11 +168,20 @@ Directive names match `[a-z][a-z0-9-]*`, for inline directives too (section 3.3)
 
 `{#id .class key=value key="quoted value"}`, on one line. At most one id. Keys are unique. A value with no quotes around it has no spaces, quotes or braces. In a quoted value, `\"` and `\\` are escapes. The block ends at the first closing brace outside a quoted value. A heading's trailing block that is not valid attribute syntax is part of the heading's text.
 
-One key has a fixed meaning wherever an attribute block is allowed: `lang` gives the language of the element's content as a language tag, checked as the `lang` meta key is. It holds for everything inside the element until an element inside it sets another. Content outside any such element is in the language of the `lang` meta key, and in no stated language if there is none.
+Two keys have a fixed meaning wherever an attribute block is allowed:
+
+- **Language:** `lang` gives the language of the element's content as a language tag, checked as the `lang` meta key is. Content outside any element that sets it is in the language of the `lang` meta key, and in no stated language if there is none.
+- **Direction:** `dir` gives the direction of the element and its content, `ltr` or `rtl`, as the `dir` meta key gives that of the body. Content outside any element that sets it has the direction of the body. A code block is always `ltr`, whatever is around it.
+
+Each holds for everything inside the element until an element inside it sets another. A paragraph, a quote, a list and its items, and a table with no directive around it have no attribute block, and take the language and the direction of what they are in. To give one of them another language or direction, put a directive around it, as the first two examples do.
 
 ```
 ::: quote {lang=fr}
 Longtemps, je me suis couché de bonne heure.
+:::
+
+::: note {lang=he dir=rtl}
+הפגישה בשעה 10:30.
 :::
 
 The motto is :span[liberté, égalité, fraternité]{lang=fr}.
@@ -349,8 +359,8 @@ A file that parses is valid when all of these also hold:
 - **Ids:** no two headings, directives or table rows share an id, inline directives included (`duplicate-id`). The ids of comments count with those of the body.
 - **Images:** every image target is `asset:<id>` (`external-image`).
 - **Assets:** every `asset:<id>` target names an asset in the file (`unknown-asset`), and every base64 asset decodes (`bad-base64`).
-- **Meta:** a key that allows one entry has at most one, a `date` is a date, and a `lang` is a language tag (`bad-meta`).
-- **Attributes:** a `lang` attribute is a language tag (`bad-attribute`).
+- **Meta:** a key that allows one entry has at most one, a `date` is a date, a `lang` is a language tag, and a `dir` is `ltr` or `rtl` (`bad-meta`).
+- **Attributes:** a `lang` attribute is a language tag, and a `dir` attribute is `ltr` or `rtl` (`bad-attribute`).
 - **Internal links:** every `#id` target names an id in the body (`unknown-id`).
 - **Fields:** every `field`, `check` and `choice` inline directive has a `name` and no content, and a `choice` has a `value`. A name belongs to one `field`, to one `check`, or to the `choice`s of one group, whose values all differ (`bad-field`).
 - **Form:** every entry of the form section names a field of the body, and no name has two entries. The value of a check is `yes` or `no`, and the value of a group of choices is the `value` of one of them (`bad-form`).

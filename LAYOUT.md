@@ -27,7 +27,7 @@ The rules in this document are layout version 1. The layout version is separate 
 
 | Role | What it needs from this document |
 |:--|:--|
-| Reader | Nothing. A program that wants the content parses the body and ignores style. |
+| Reader | Nothing. A program that wants the content, and the direction it reads in, parses the body and ignores style. |
 | Compiler | Everything. It runs layout and records the result in the layout section (section 10). |
 | Verifier | Everything. It runs layout again and compares the result with the recorded one. |
 | Viewer | Fonts, shaping (section 6.4), measuring (section 6.5) and the layout section. It paints each word and box where the section says. It does not read the style section, and it does not break lines, size boxes or cut pages. |
@@ -107,7 +107,6 @@ Specificity is counted as in CSS: ids, then classes, then types. Between rules o
 | `font-feature-settings` | `normal`, or a list such as `"tnum", "liga" 0` | yes |
 | `line-height` | A number that multiplies the font size, or a length | yes |
 | `color` | `#rgb` or `#rrggbb` | yes |
-| `direction` | `ltr`, `rtl` | yes |
 | `text-align` | `start`, `end`, `center`, `justify` | yes |
 | `text-indent` | Length | yes |
 | `text-decoration` | `none`, `underline` | yes |
@@ -130,15 +129,15 @@ A colour is in the sRGB colour space, with two hexadecimal digits each for red, 
 
 `margin` and `padding` are accepted as shorthands, with one value for all four sides, or two values: the first for top and bottom, the second for start and end. `border` sets all four sides.
 
-`direction`, margins, padding, borders, `width`, the break properties and `page-label` apply to blocks only, except that `width` and `height` apply to `img`, and `width`, borders and start and end padding apply to form fields (section 5.1). Table rows and cells have no margins and no `width`. On a table row, `background-color` is the only one of these properties that applies.
+Margins, padding, borders, `width`, the break properties and `page-label` apply to blocks only, except that `width` and `height` apply to `img`, and `width`, borders and start and end padding apply to form fields (section 5.1). Table rows and cells have no margins and no `width`. On a table row, `background-color` is the only one of these properties that applies.
 
 A `line-height` given as a number is inherited as that number, so each element multiplies its own font size.
 
 ### 3.4 Start and end
 
-Horizontal properties are named by start and end, not by left and right. An element's start side is the left when its `direction` is `ltr`, and the right when it is `rtl`. There are no left and right properties, so one stylesheet serves both directions.
+Horizontal properties are named by start and end, not by left and right. An element's start side is the left when its direction is `ltr`, and the right when it is `rtl`. There are no left and right properties, so one stylesheet serves both directions.
 
-`direction` is normally set once, on `body`. Positions in the finished layout are physical: they are measured from the top left corner of the page.
+The direction of an element is not a matter of style. The body gives it, with the `dir` meta key and `dir` attributes, and a code block is always `ltr` (sections 2.1 and 3.2 of `SPEC.md`). There is no `direction` property. Positions in the finished layout are physical: they are measured from the top left corner of the page.
 
 ### 3.5 Fonts
 
@@ -296,13 +295,13 @@ Scripts that need contextual shaping, such as Arabic and Devanagari, and scripts
 
 A block's text can mix left-to-right and right-to-left runs. Each character gets an embedding level from the Unicode bidirectional algorithm (UAX #9). An even level reads from left to right, and an odd level from right to left.
 
-- **Base level:** the block's `direction` sets the paragraph level: 0 for `ltr` and 1 for `rtl`. It is never guessed from the text.
+- **Base level:** the block's direction (section 3.4) sets the paragraph level: 0 for `ltr` and 1 for `rtl`. It is never guessed from the text.
 - **Scope:** the whole block is one paragraph. A hard break is treated as a line separator, and an inline image or a form field as an object replacement character (U+FFFC).
 - **Controls:** the Unicode directional marks, embeddings, overrides and isolates in the text are honoured, and take no width.
-- **Elements:** inline elements such as `em`, `a` and `code` have no effect on direction.
+- **Elements:** inline elements such as `em`, `a` and `code` have no effect on direction, except an inline directive with a `dir` attribute. The bidirectional algorithm reads that element as if a left-to-right isolate (U+2066) for `ltr`, or a right-to-left isolate (U+2067) for `rtl`, stood before it, and a pop directional isolate (U+2069) after it. Line breaking, shaping and measuring do not see these two characters.
 - **Mirroring:** a character at an odd level that has a mirrored counterpart, such as a bracket, is replaced by it before shaping.
 
-A block whose `direction` is `ltr`, and that contains no right-to-left characters and no directional controls, is at level 0 throughout. A renderer can skip this section for it.
+A block whose direction is `ltr`, and that contains no right-to-left characters, no directional controls and no inline directive with a `dir` attribute, is at level 0 throughout. A renderer can skip this section for it.
 
 ### 6.4 Segments and shaping
 
@@ -399,7 +398,7 @@ A marker wider than the space before the item overflows toward the start side. I
 
 ### 7.2 Tables
 
-A cell is a box with padding and borders, and its content is laid out as text. Columns run from the table's start side, so the first column is on the right in a right-to-left table.
+A cell is a box with padding and borders, and its content is laid out as text. Columns run from the table's start side, so the first column is on the right in a right-to-left table. A `dir` attribute on a row gives its direction to the row's cells, and does not move the columns.
 
 A column's alignment in the body replaces the `text-align` its cells would inherit. A column of numbers that the delimiter row gives no alignment is aligned to the end, header cells included. A rule that sets `text-align` on the cell itself overrides the column's alignment. The body's left and right alignment mean start and end.
 
@@ -523,7 +522,7 @@ A table of contents needs nothing more than this. It is an ordinary table or lis
 @page { size: A4; margin: 25mm; }
 
 body { font-size: 11pt; font-weight: 400; font-style: normal; line-height: 1.4; color: #000;
-       direction: ltr; text-align: start; text-indent: 0; orphans: 2; widows: 2; list-style-type: disc; }
+       text-align: start; text-indent: 0; orphans: 2; widows: 2; list-style-type: disc; }
 
 p, pre, blockquote, ul, ol, table, figure, note { margin-top: 0.8em; margin-bottom: 0.8em; }
 
@@ -537,7 +536,6 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; line-height: 1.2; margin-top: 1.4em; 
 strong, th { font-weight: 700; }
 em { font-style: italic; }
 a { text-decoration: underline; }
-pre { direction: ltr; }
 
 blockquote { margin-inline-start: 1.5em; }
 ul, ol { padding-inline-start: 1.5em; }
