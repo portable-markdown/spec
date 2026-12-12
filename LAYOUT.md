@@ -705,7 +705,6 @@ For running text the section is about two to three times as long as the text it 
 - **Tables across pages:** a row is never cut, so a row taller than a page overflows it. A table has no rows that are repeated at the bottom of each page, and nothing says on a continuation that the table goes on.
 - **Cells:** content is always at the top of its cell. A style cannot address one cell, or a cell by how many columns it takes, so a heading over several columns is aligned as its first column is.
 - **Leaders:** a row of dots between an entry in a table of contents and its page number.
-- **Links on the page:** the layout gives every id its anchor, but not yet the area that each link covers, which a viewer needs to make links work.
 - **Comments on paper:** comments have places on the pages but are not printed. A way to lay them out, in the margin or on pages of their own, is not specified.
 - **Footnotes and floats:** both break the rule that the body is laid out before it is cut.
 - **More about columns:** there is no line between two columns, and no way to ask for columns of a given width in place of a number of them. A block with columns cannot be in the columns of another, a table cannot have columns, and only a child of the block can take all its columns. Columns are made equal in height only, so the last of them can be shorter than the others.
