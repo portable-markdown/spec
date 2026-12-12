@@ -155,7 +155,7 @@ A block starts at the first column of its container. Blank lines separate blocks
 
 Rules that differ from CommonMark:
 
-- **List items:** content after the first line is indented by exactly the width of the item's marker: two spaces under `- `, three under `1. `. There is no lazy continuation.
+- **List items:** content after the first line is indented by exactly the width of the item's marker: two spaces under `- `, three under `1. `. There is no lazy continuation. A line of only spaces is a blank line of the item, and in a code block of the item it keeps the spaces it has beyond that indentation.
 - **Code blocks:** the text of a code block is its lines as they are written, with one exception, so that a code block can show a section marker: a line that begins with one or more backslashes and then `%PMD:` holds one backslash fewer. `\%PMD:end` is the line `%PMD:end`, and `\\%PMD:end` is the line `\%PMD:end`.
 - **Indentation:** any other indented line is an error (`bad-indent`). There are no indented code blocks.
 - **List markers:** a line beginning with `* ` or `+ ` is an error (`bad-list-marker`).
