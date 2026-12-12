@@ -275,6 +275,8 @@ A value is text like any other: a character that no face of the field's `font-fa
 
 The layout gives the box of every field, with its name, so a viewer can put a control over it. It also gives the field's font: the primary face of the field's style (section 6.8), its font size, its colour and its font features. That is how text that is typed into the field looks, and the colour is the colour of the square of a `check` or a `choice`. A document with a field and no face for the field's style is an error (`no-font`).
 
+A control that a viewer puts over a field is named by the text of the field's label, if the field has one (section 3.4 of `SPEC.md`). The viewer finds the label in the body by the name in the `field` record, and the label of a `choice` by that name and the value that the record ends with. The controls of the choices of one name are one group, named by the text of the group's label, and each of them is named by the text of its choice's label.
+
 What a field shows comes after its box in the layout, in this order: the background and the borders, and then the value. A viewer that puts a control over a field takes the value away from the page by these rules.
 
 - **Words of a value:** the words of a `field`'s value come after its box, and only rectangles stand between the box and them. Together they spell the value of the form section without its spaces, so a viewer counts them off against the value. They may reach past the box, if the value is wider than its room.

@@ -71,7 +71,7 @@ The body refers to an asset as `asset:<id>`.
 
 ### 2.3 Form
 
-The body can hold form fields (section 3.4). The form section holds what was filled in: one `name: value` entry per line, written as a meta entry is, with at most one entry for a name. A field with no entry is empty.
+The body can hold form fields and their labels (section 3.4). The form section holds what was filled in: one `name: value` entry per line, written as a meta entry is, with at most one entry for a name. A field with no entry is empty.
 
 | Field | Value |
 |:--|:--|
@@ -81,11 +81,13 @@ The body can hold form fields (section 3.4). The form section holds what was fil
 
 ```
 %PMD:body
-Name: :field{name=full-name}
+:label[Name:]{for=full-name} :field{name=full-name}
 
-:check{name=terms} I accept the terms.
+:check{name=terms} :label[I accept the terms.]{for=terms}
 
-Size: :choice{name=size value=s} small :choice{name=size value=l} large
+:label[Size:]{for=size}
+:choice{name=size value=s} :label[small]{for=size value=s}
+:choice{name=size value=l} :label[large]{for=size value=l}
 %PMD:form
 full-name: Ada Lovelace
 terms: yes
@@ -130,7 +132,7 @@ A `quote` needs a block that is a paragraph, a heading or a table. In a table, t
 
 A quote holds neither of those two characters, so a passage never runs across a hard break, an image, a field or a page reference.
 
-Comments are a layer over the document. Adding, changing or removing one changes the comments section and nothing else, and no comment moves a line or a page. A comment cannot hold a form field or a page reference.
+Comments are a layer over the document. Adding, changing or removing one changes the comments section and nothing else, and no comment moves a line or a page. A comment cannot hold a form field, a label or a page reference.
 
 ## 3. Body
 
@@ -142,7 +144,7 @@ A block starts at the first column of its container. Blank lines separate blocks
 
 | Block | Syntax |
 |:--|:--|
-| Heading | `#` to `######`, a space, then text. An attribute block may end the line. |
+| Heading | `#` to `######`, a space, then text. An attribute block may end the line, after a space. |
 | Paragraph | Consecutive lines of text. |
 | Code block | Three or more backticks and an optional info string, closed by a line of the same number of backticks. |
 | Quote | Lines beginning with `>`. The content is blocks. |
@@ -205,10 +207,15 @@ The motto is :span[liberté, égalité, fraternité]{lang=fr}.
 | `:field{name=<name>}` | A form field for one line of text. |
 | `:check{name=<name>}` | A form field that is a box to tick. |
 | `:choice{name=<name> value=<value>}` | One option of a form field. The choices with one name are a group, and at most one of a group is chosen. |
+| `:label[<text>]{for=<name>}` | The label of the form field with that name: the text that tells a reader what to fill in. For a group of choices, it is the label of the group, and with a `value` as well, the label of the one `choice` that has that value. |
 
 A page reference has no text of its own in the file: the label comes from layout, by the rules of `LAYOUT.md`. A program that reads the body without laying it out still learns which element the reference points to.
 
-A form field has no content. Its `name` matches `[a-z][a-z0-9-]*`, as a meta key does, and its value is in the form section (section 2.3). The text that tells a reader what to fill in is ordinary text beside the field.
+A form field has no content. Its `name` matches `[a-z][a-z0-9-]*`, as a meta key does, and its value is in the form section (section 2.3). The text that tells a reader what to fill in is the field's label.
+
+The label of a field is text on the page like any other, and a program that reads the page aloud also says it when it comes to the field. What a reader sees and what a reader hears are then the same words, written once. A label is tied to its field by `for`, not by its place. It may stand anywhere in the body where inlines may, in a heading and in a table cell too, before its field or after it, but not in a comment (section 2.4). A field may have no label.
+
+The content of a label is inlines. It may hold links and images. It holds no form field and no other label, and no page reference, whose text comes from layout. The text of a label is what a program says for the field: the characters of its text, of its code spans and of the alternative text of its images, in order and without any markup, with every run of spaces, tabs, line ends and hard breaks as one space, and with no space at the start or at the end.
 
 ### 3.5 The table directive
 
@@ -353,7 +360,7 @@ A file that parses is valid when all of these also hold:
 - **Meta:** a key that allows one entry has at most one, a `date` is a date, and a `lang` is a language tag (`bad-meta`).
 - **Attributes:** a `lang` attribute is a language tag (`bad-attribute`).
 - **Internal links:** every `#id` target names an id in the body (`unknown-id`).
-- **Fields:** every `field`, `check` and `choice` inline directive has a `name` and no content, and a `choice` has a `value`. A name belongs to one `field`, to one `check`, or to the `choice`s of one group, whose values all differ (`bad-field`).
+- **Fields:** every `field`, `check` and `choice` inline directive has a `name` and no content, and a `choice` has a `value`. A name belongs to one `field`, to one `check`, or to the `choice`s of one group, whose values all differ. Every `label` inline directive has a `for` that names a field of the body. It has a `value` only if that field is a group of choices, and then the `value` is that of one of them. A `field`, a `check`, a group of choices and a `choice` each have at most one label. The text of a label is not empty, and its content holds no form field, no page reference and no other label (`bad-field`).
 - **Form:** every entry of the form section names a field of the body, and no name has two entries. The value of a check is `yes` or `no`, and the value of a group of choices is the `value` of one of them (`bad-form`).
 - **Comments:** the comments section follows the rules of section 2.4: only `comment` directives, each with a `by`, a `date` that is a date, an `at` that names a line where a block starts, a `quote` that is in that block's text, and a `re` that names another comment (`bad-comment`). Links and images in a comment are checked as those of the body are.
 - **Tables:** every `table` directive follows the rules of section 3.5: what it holds, how its rows are named and how its cells are joined (`bad-table`), its `column` lines (`bad-column`) and the cells of its typed columns (`bad-cell`).
@@ -373,7 +380,7 @@ A file that parses is valid when all of these also hold:
 - **Name:** "Portable Markdown", PMD for short, with the extension `.pmd`. Other formats have used the extension, among them Adobe PageMaker documents, so the first line of the file identifies a PMD file, not the extension alone.
 - **Binary assets:** base64 adds a third to their size. A binary tail after the text would be smaller, but the file would no longer be plain text.
 - **Canonical form:** the exact bytes a signature covers. A form is often filled in after its author signed it, so a signature must be able to cover the document without the form section, and a second one the document with it.
-- **More fields:** text of several lines, dates, lists to pick from, and fields that must be filled in.
+- **More fields:** text of several lines, dates, lists to pick from, fields that must be filled in, and a way to say what a field asks for, such as a name or an email address.
 - **Comments and edits:** a comment finds its block by the line it starts on, so editing the body can leave comments pointing at the wrong block or at none. The checker reports those whose line or quote no longer matches. Whether a comment should also be able to name an id, which survives edits, is open.
 - **Formulas:** conditions, a reference to the row before, which a running balance needs, and sums over rows chosen by name. Whether a total may differ from its formula by a stated tolerance, as some invoicing rules allow, or must always state its rounding difference in a row of its own, as 0.1 requires.
 - **Units:** a column's `unit` is kept but not checked, and nothing is shown from it.
