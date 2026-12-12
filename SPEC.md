@@ -278,6 +278,18 @@ Here `Region` is two rows tall, each year is two columns wide, and so is `no fig
 - **Header rows:** no cell is partly in the header rows and partly below them. A `^` is neither in the first header row nor in the first row below the delimiter row (`bad-table`).
 - **Types and formulas:** a place that joins a cell holds no text, no number and no date. A formula reads it as an empty cell, and a column's formula is not about it. A cell that takes several columns is held to the type of the first of them, and takes its alignment and classes from that column's line.
 
+#### Headers of a cell
+
+The header cells of a table are the cells of its header rows and, in a `table` directive, the cells below the delimiter row whose first column is a header column. These rules say which cells a header cell is a header of, so that two programs that read a table aloud give a cell the same headers, in the same order:
+
+- **Column headers:** a cell of a header row is a header of every cell below it that takes one of its columns.
+- **Row headers:** a header cell below the delimiter row is a header of every cell after it that takes one of its rows.
+- **Corner:** a cell of a header row that is in a header column is a column header only.
+- **Order:** the row headers of a cell come first, row by row from its first row, and in each row from the first column. Its column headers follow, column by column from its first column, and in each column from the top down. A header that is in several of these rows or columns comes only the first time.
+- **Empty headers:** a header whose text (section 2.4) is empty says nothing.
+
+In the example of joined cells, `Region` is a header of `North` and `South`, and of no other cell. The headers of `31` are `North`, `2026` and `VAT`, and those of `no figures` are `South`, `2026`, `Net` and `VAT`. The `name` of a column or a row is for formulas, and is not a header.
+
 #### Formulas
 
 A formula says how a number follows from other numbers of its table. The number is still written in its cell, so a program that shows the document works nothing out. The formula is a claim about the number, and a checker confirms it: a cell that does not hold what its formula gives is an error (`wrong-value`).
