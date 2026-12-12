@@ -17,7 +17,7 @@ Four rules make that possible:
 - **Reference data is pinned.** Unicode properties come from Unicode 16.0.0. A later layout version may move to a later Unicode version.
 - **Nothing is worked around.** Where a browser would substitute or guess, PMD reports an error or follows one stated rule.
 
-The layout model is deliberately small: one column of blocks, flowing down pages of one size. Text runs horizontally, from left to right or from right to left. There are no floats, no positioned boxes, no multi-column layout, no footnotes and no vertical text.
+The layout model is deliberately small: blocks one under the other, flowing down pages of one size, or down the columns of a block (section 8.5). Text runs horizontally, from left to right or from right to left. There are no floats, no positioned boxes, no footnotes and no vertical text.
 
 ### 1.1 Layout version
 
@@ -122,15 +122,19 @@ Specificity is counted as in CSS: ids, then classes, then types. Between rules o
 | `border-top`, `-bottom`, `-inline-start`, `-inline-end` | `none`, or `<length> solid <colour>` | no |
 | `width` | `auto`, a length, or a percentage of the container's content width | no |
 | `height` | `auto`, or a length. Images only | no |
-| `break-before`, `break-after` | `auto`, `page`, `avoid` | no |
+| `break-before`, `break-after` | `auto`, `page`, `column`, `avoid` | no |
 | `break-inside` | `auto`, `avoid` | no |
 | `page-label` | A counter style, optionally followed by the number of the first page (section 3.7) | no |
+| `column-count` | A whole number of at least 1 (section 8.5) | no |
+| `column-gap` | `normal`, or a length | no |
+| `column-fill` | `balance`, `auto` | no |
+| `column-span` | `none`, `all` | no |
 
 A colour is in the sRGB colour space, with two hexadecimal digits each for red, green and blue. `#rgb` is short for `#rrggbb` with each digit doubled.
 
 `margin` and `padding` are accepted as shorthands, with one value for all four sides, or two values: the first for top and bottom, the second for start and end. `border` sets all four sides.
 
-`direction`, margins, padding, borders, `width`, the break properties and `page-label` apply to blocks only, except that `width` and `height` apply to `img`, and `width`, borders and start and end padding apply to form fields (section 5.1). Table rows and cells have no margins and no `width`. On a table row, `background-color` is the only one of these properties that applies.
+`direction`, margins, padding, borders, `width`, the break properties, the column properties and `page-label` apply to blocks only, except that `width` and `height` apply to `img`, and `width`, borders and start and end padding apply to form fields (section 5.1). Table rows and cells have no margins and no `width`. On a table row, `background-color` is the only one of these properties that applies. A table, a table row and a cell have no columns of the kind that section 8.5 gives a block: `column-count`, `column-gap` and `column-fill` do nothing on them.
 
 A `line-height` given as a number is inherited as that number, so each element multiplies its own font size.
 
@@ -195,7 +199,7 @@ The number is a whole number from 1 to 999999.
 
 Each block element produces a box with a content area, padding, a border and margins. The page's content area is the page minus its margins, and it contains the `body` box.
 
-- **Width:** a block's content width is its container's content width minus its own horizontal margins, borders and padding, unless `width` sets it.
+- **Width:** a block's content width is its container's content width minus its own horizontal margins, borders and padding, unless `width` sets it. For a block in the columns of another, the container's content width is the width of one column (section 8.5).
 - **Narrow blocks:** a block with a `width` sits at the start side of its container, by the container's direction. Free horizontal space goes to whichever of `margin-inline-start` and `margin-inline-end` is `auto`, and is split equally if both are. Halving rounds down, and the end margin takes the remainder.
 - **Vertical spacing:** the space between two neighbouring blocks is the larger of the first block's `margin-bottom` and the second's `margin-top`.
 - **Trimmed margins:** the `margin-top` of a container's first block and the `margin-bottom` of its last block are dropped. Margins never pass through a container's edge.
@@ -207,7 +211,7 @@ Borders are drawn inside the box's border area. Backgrounds cover the content an
 
 Every element with an id has an anchor: the point on a page where the element starts. A viewer goes there when a link to `#id` is followed, and a page reference (section 8.4) gives the label of the page it is on.
 
-- **Blocks:** the anchor is the top corner of the block's border box, on its start side, on the page where the box starts. A table with a caption above it has its anchor at the top corner of the caption's border box.
+- **Blocks:** the anchor is the top corner of the block's border box, on its start side, on the page where the box starts, and in the column where it starts if it is in columns (section 8.5). A table with a caption above it has its anchor at the top corner of the caption's border box.
 - **Table rows:** the anchor is the top corner of the row, on its start side.
 - **Inline elements:** the anchor is at the top of the line that holds the element's first character, at the start edge of the content area of the block or cell the line is in. An element with no content takes the character after it in the block. If no character is after it, its anchor is on the block's last line.
 - **No text:** in a block whose only content is inline elements with no content, the anchors are where the top of the block's first line would be.
@@ -460,9 +464,11 @@ The properties are inherited, so a rule on `table` or on `body` sets them for ev
 
 ## 8. Pagination
 
-Because every page has the same content width, the body is first laid out as one continuous column. The column is then cut into pages. Where a block sits in the column never depends on which page it lands on. Only the text of a page reference depends on the pages, and section 8.4 says how.
+Every page has the same content width, and all the columns of a block have the same width (section 8.5). The body is therefore first laid out as one continuous strip, each line and row under the one before it, and the strip is then cut into pages, and into columns where a block has them. What a block holds, how wide it is and where its lines break never depend on the page or the column it lands on. Only the text of a page reference depends on the pages, and section 8.4 says how.
 
 ### 8.1 Where a cut may fall
+
+A cut is between two pages or, in a block with columns, between two of its columns (section 8.5). The rules of this section hold for both.
 
 A cut may fall:
 
@@ -480,13 +486,19 @@ A cut may not fall:
 - between a table and its caption;
 - between lines where it would leave fewer than `orphans` lines of the block before the cut, or fewer than `widows` after it.
 
-A cut must fall before an element with `break-before: page` and after one with `break-after: page`.
+A cut between two pages must fall before an element with `break-before: page` and after one with `break-after: page`.
+
+In the columns of a block, a cut must also fall before an element with `break-before: column` and after one with `break-after: column`. It is a cut between two columns, or between two pages after the last column of a page. On a block that is in no columns, `column` means `auto`.
+
+Where two of these rules meet at one place, `page` goes before `column`, and both go before `avoid`.
 
 ### 8.2 Choosing cuts
 
 Starting from the top of the content that remains, the page ends at the first forced cut, if the content up to it fits the page's content height. Otherwise it ends at the last permitted cut at which the content fits.
 
 If no permitted cut fits, the page ends at the first permitted cut and overflows. A compiler reports this as a warning (`overfull-page`).
+
+Section 8.5 says how the content of a block with columns fits a page.
 
 ### 8.3 At a cut
 
@@ -516,6 +528,42 @@ A table of contents needs nothing more than this. It is an ordinary table or lis
 | [Results](#results) | :page{of=results} |
 | [Method](#method) | :page{of=method} |
 ```
+
+### 8.5 Columns
+
+A block with a `column-count` of more than 1 has that many columns. Its content fills the first column of a page from top to bottom, then the next one beside it, and after the last column of the page it goes on in the first column of the next page.
+
+- **Which blocks:** every block can have columns, but a table. A block with columns may not be in the columns of another block (`nested-columns`).
+- **Width:** with `n` columns and a gap of `g`, a block whose content is `w` wide has columns that are `(w − (n − 1) × g) / n` wide, rounded down, and never less than zero. `column-gap: normal` is a gap of 1em. The first column starts at the start edge of the block's content area, and each other column starts one column width and one gap after the column before it. What rounding leaves over is after the last column.
+- **Content:** the content is laid out as section 4 says, in a container whose content width is one column.
+- **A block for all the columns:** a child of a block with columns that has `column-span: all` is not in the columns. Its container is the block at its whole content width. What comes before it in the block is in columns above it, and what comes after it is in columns under it. Such a child may have columns of its own. `column-span` does nothing on any other block, so also not on a block that is deeper inside the block with columns.
+
+The content of a block with columns that is in its columns, from the block's start or a child for all the columns to the next such child or the block's end, is a *run*. Each run is cut into columns by itself.
+
+**Filling a run.** Section 8.2 goes down the page, and comes to a run after whatever stands above it on the page.
+
+1. The columns start where the run's first line or row would start with no columns: under what is above it, with the space that section 4 puts between them, and with nothing above it at the top of a page (section 8.3). If the block starts with the run, its top border and padding are above the columns, and so are those of the blocks around it that start there.
+2. A column may be as tall as what is left of the page's content height under that point, less the bottom padding and border of the block and of the blocks around it that end where it ends. That much is kept free under the columns of every run of the block, on every page, also where the block does not end. Nothing is kept free if the block ends with a child for all the columns.
+3. Each column in turn is filled as section 8.2 fills a page, with that height in place of the page's content height. It ends at the first forced cut if the content up to it fits, and otherwise at the last permitted cut at which the content fits. If no permitted cut fits, it ends at the first permitted cut and overflows, which a compiler reports as it does for a page (`overfull-page`).
+4. A cut that must fall between two pages ends the column and the page. Otherwise the page ends after its last column, if content of the run is left.
+5. If a column overflows, and above the run the page has a permitted cut at which the content fits, the page ends at the last such cut and the run starts on the next page. If there is no such cut, the columns stay and overflow.
+
+Section 8.3 holds at a cut between two columns as it does between two pages: the margin at the cut is dropped, a container that is cut keeps its sides, a table starts again with its header rows, and a column is not stretched.
+
+**Equal columns.** The columns of a page are made equal where the content of a run stops before the page is full, if none of them overflows:
+
+- where a child for all the columns follows the run, always;
+- where the block ends with the run, and where a cut that must fall between two pages ends the columns, if the block has `column-fill: balance`.
+
+The columns are filled again by step 3 with a height that is less than the one of step 2: the least height at which they still hold all the content that they held, and none of them overflows. With `column-fill: auto`, the columns stay as step 3 filled them in the other two cases, so the first ones are full and the last ones can be short or empty.
+
+**Under a run.** The columns of a run on a page are together as tall as the tallest of them. What follows on the page stands under them as it would stand under the same content with no columns: a child for all the columns, the bottom padding and border of the block, and the block after it.
+
+A page is cut inside a run only after the last column. If what follows a run does not fit the page, the page ends by section 8.2 at a cut under the run or above it.
+
+**Boxes.** The border box of a block with columns, and of each block around it, is not cut by the columns. It is painted once on each page that holds part of the block, as wide as it is with no columns, and on a page where the block does not end it ends under the tallest column. The border box of a block in the columns is cut between two columns as a container is cut between two pages (section 8.3). It is painted in each column that holds part of it, where it ends under the last line or row that it has in that column.
+
+In the layout section, the words, images and form fields of a column come after those of the column before it.
 
 ## 9. Default stylesheet
 
@@ -659,6 +707,7 @@ For running text the section is about two to three times as long as the text it 
 - **Leaders:** a row of dots between an entry in a table of contents and its page number.
 - **Links on the page:** the layout gives every id its anchor, but not yet the area that each link covers, which a viewer needs to make links work.
 - **Comments on paper:** comments have places on the pages but are not printed. A way to lay them out, in the margin or on pages of their own, is not specified.
-- **Footnotes and floats:** both break the rule that a block's position never depends on its page.
+- **Footnotes and floats:** both break the rule that the body is laid out before it is cut.
+- **More about columns:** there is no line between two columns, and no way to ask for columns of a given width in place of a number of them. A block with columns cannot be in the columns of another, a table cannot have columns, and only a child of the block can take all its columns. Columns are made equal in height only, so the last of them can be shorter than the others.
 - **Records of right-to-left text:** a `text` record gives the left end of each word. How it gives the direction a word is shaped in is not specified, since right-to-left layout is not implemented.
 - **Layout section and signatures:** the section changes when a form is filled in or a comment is added. A signature made before that cannot cover those records, unless they are kept apart from the rest.
