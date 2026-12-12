@@ -161,7 +161,7 @@ Rules that differ from CommonMark:
 - **Paragraphs:** a paragraph ends at a blank line or at the start of any other block. An ordered list interrupts a paragraph only if it starts at 1.
 - **Tables:** a table starts at a line that begins with a pipe, if every line after it begins with one down to a delimiter row. The first such row is the delimiter row, and a later row of dashes is a row like any other. Every row has the same number of cells as the delimiter row. Write a literal pipe in a cell as `\|`.
 
-Directive names match `[a-z][a-z0-9-]*`, for inline directives too (section 3.3). The set is open. Sections 3.4 and 3.5 give a meaning to a few names, and any other name has none. The samples use `figure`, `note` and `page-break`.
+Directive names match `[a-z][a-z0-9-]*`, for inline directives too (section 3.3). The set is open. Sections 3.4 and 3.5 give a meaning to a few names. Any other directive or inline directive has no meaning, and is read as its content.
 
 ### 3.2 Attributes
 
@@ -200,10 +200,33 @@ The motto is :span[liberté, égalité, fraternité]{lang=fr}.
 
 | Directive | Meaning |
 |:--|:--|
+| `::: figure` | A figure: content that the text refers to as one thing, such as an image, a chart, a piece of code or a table, with its caption if it has one. |
+| `::: note` | A note: a passage set apart from the text around it, such as a remark or a warning. |
+| `::: contents` | A table of contents. |
+| `:: page-break` | A page break, for layout only. To a reader it is the same as a directive with no meaning. |
+| `:mark[<content>]` | A highlighted passage. |
 | `:page{of=<id>}` | A page reference. It stands for the label of the page on which the element with that id starts, such as `12` or `iv`. It has no content. |
 | `:field{name=<name>}` | A form field for one line of text. |
 | `:check{name=<name>}` | A form field that is a box to tick. |
 | `:choice{name=<name> value=<value>}` | One option of a form field. The choices with one name are a group, and at most one of a group is chosen. |
+
+A name has its meaning in the form that the table shows: `figure`, `note`, `contents` and `page-break` as directives, with content or as leaf directives, and the others as inline directives. In the other form a name has no meaning, so `:note[a word]` and `::: mark` are read as their content.
+
+The caption of a figure says what the figure shows. It is the last block that the figure holds, if that is a paragraph with no image in it, and otherwise the first block, if that is such a paragraph. If neither is, or if the figure holds only one block, the figure has no caption. For style and layout, the caption is a paragraph like any other (section 3.1 of `LAYOUT.md`).
+
+```
+::: figure {#fig-revenue}
+![Bar chart of Q3 revenue by region](asset:revenue-chart)
+
+Q3 revenue by region, in millions of euros.
+:::
+```
+
+Here the first paragraph holds the chart, and the second is its caption. To keep a paragraph of a figure from being its caption, put the figure's blocks in one directive with no meaning, so that the figure holds one block.
+
+What a table of contents holds is not fixed. In `samples/article.pmd` it is a heading and a table with a link and a page reference for each entry (section 8.4 of `LAYOUT.md`).
+
+A `mark` is a highlight written in the text itself. A highlight that a reader adds to the body is a comment with a `quote` (section 2.4).
 
 A page reference has no text of its own in the file: the label comes from layout, by the rules of `LAYOUT.md`. A program that reads the body without laying it out still learns which element the reference points to.
 
