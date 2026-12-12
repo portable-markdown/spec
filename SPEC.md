@@ -166,7 +166,7 @@ Directive names match `[a-z][a-z0-9-]*`, for inline directives too (section 3.3)
 
 ### 3.2 Attributes
 
-`{#id .class key=value key="quoted value"}`, on one line. At most one id. Keys are unique. A value with no quotes around it has no spaces, quotes or braces. In a quoted value, `\"` and `\\` are escapes. The block ends at the first closing brace outside a quoted value. A heading's trailing block that is not valid attribute syntax is part of the heading's text.
+`{#id .class key=value key="quoted value"}`, on one line. At most one id. Keys are unique. A value with no quotes around it has no spaces, quotes or braces. In a quoted value, `\"` and `\\` are escapes. The block ends at the first closing brace outside a quoted value. A heading's block starts at the first `{`, after a space or as the first character of the heading's text, from which the rest of the line is one attribute block. If there is none, the braces are part of the heading's text.
 
 One key has a fixed meaning wherever an attribute block is allowed: `lang` gives the language of the element's content as a language tag, checked as the `lang` meta key is. It holds for everything inside the element until an element inside it sets another. Content outside any such element is in the language of the `lang` meta key, and in no stated language if there is none.
 
