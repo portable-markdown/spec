@@ -30,7 +30,7 @@ The rules in this document are layout version 1. The layout version is separate 
 | Reader | Nothing. A program that wants the content parses the body and ignores style. |
 | Compiler | Everything. It runs layout and records the result in the layout section (section 10). |
 | Verifier | Everything. It runs layout again and compares the result with the recorded one. |
-| Viewer | Fonts, shaping (section 6.4), measuring (section 6.5) and the layout section. It paints each word and box where the section says. It does not read the style section, and it does not break lines, size boxes or cut pages. |
+| Viewer | Fonts, shaping (section 6.4), measuring (section 6.5) and the layout section. It paints each word and box where the section says. It does not read the style section, and it does not break lines, size boxes or cut pages. Section 10.4 says what it gives to a reader who cannot see the pages. |
 
 ## 2. Units
 
@@ -218,7 +218,7 @@ A heading has a place as well, whether or not it has an id: the point where a bl
 
 ### 4.2 Parts of the body
 
-The layout says which part of the body each word, image, form field and link of a page is of. A viewer can then go from a place on a page to the line of the body that says it, and a program can give the pages to a reader who cannot see them, in the order and with the structure of the body.
+The layout says which part of the body each word, image, form field and link of a page is of. A viewer can then go from a place on a page to the line of the body that says it, and a program can give the pages to a reader who cannot see them, in the order and with the structure of the body (section 10.4).
 
 A part is known by a line of the body, counted from 1 as the `at` of a comment counts (section 2.4 of `SPEC.md`):
 
@@ -642,6 +642,47 @@ A program that reads the section checks its form (`bad-layout`) and its version 
 - **Changing the file:** the section records the layout of the file as it is, with the values of its form and the places of its comments. A program that changes any other section records the layout again or takes the section out. Filling in a field moves nothing (section 5.1), so only the records of what that field shows change. A comment moves nothing either (section 6.9), and adds only its own `comment` and `rect` records.
 
 For running text the section is about two to three times as long as the text it places.
+
+### 10.4 For a reader who cannot see the pages
+
+A viewer that shows the pages to people also gives them to a program that reads them aloud or shows them in braille. A program that writes the pages in another format gives the same in that format. A PDF that it writes is a tagged PDF (ISO 32000-1), with the structure types of the table below.
+
+The body says what each element is. The layout says which part of the body each word, image, form field and link of a page is of (section 4.2), and where it is.
+
+| Element | Given as | In a tagged PDF |
+|:--|:--|:--|
+| `body` | The document. | `Document` |
+| `h1` to `h6` | A heading, with its level. | `H1` to `H6` |
+| `p` | A paragraph. | `P` |
+| `pre` | A block of code. | `Code`, in a `P` |
+| `blockquote` | A quote. | `BlockQuote` |
+| `ul`, `ol` | A list. | `L` |
+| `li` | An item of its list: its marker, if it has one, and then its content. | `LI`, which holds an `Lbl` for the marker and an `LBody` for the content |
+| `table` | A table. | `Table`, which holds a `THead` for the header rows and a `TBody` for the other rows, if there are any |
+| `tr` | A row of its table. | `TR` |
+| `th` | A header cell: over its column if it is in a header row, and before its row if it is not. | `TH`, with the scope `Column` or `Row` |
+| `td` | A cell. | `TD` |
+| A cell of several columns or rows | One cell, with the number of columns and of rows that it takes. A place that is part of it is no cell. | `TH` or `TD`, with `ColSpan` if it takes more than one column and `RowSpan` if it takes more than one row |
+| `caption` | The caption of its table. | `Caption`, in the `Table`, before or after the rows as in the body |
+| `hr` | Nothing. | None |
+| Any other directive | A group of blocks, with no role of its own. | `Div` |
+| `em`, `strong`, `code` | Its words, in the text around it. | None |
+| `a` | A link, and where it leads. | `Link` |
+| `img` | Its alternative text, in place of the image. | `Figure`, with the alternative text as its `Alt` |
+| `field`, `check`, `choice` | A form field (below). | `Form` |
+| `page` | A link to the element that it names (section 6.10). | `Link` |
+| Any other inline directive | Its words, in the text around it. | None |
+| A comment | A comment (below). | `Annot` |
+
+Where the table gives no structure type, the content is part of the element around it. A program may tell the reader more than the table does, such as that words are emphasised or that a rule stands between two blocks.
+
+- **Order:** the elements are given in the order of the body, whatever the order of the records that place their content. An element whose content is on several lines or pages is one element. A reader who goes from link to link, or from field to field, goes in this order too.
+- **Passed over:** what is of no part of the body is not given: the text of the margin boxes, and a header row where it is painted again (section 4.2). Nor is any rectangle, the line of a rule included. In a tagged PDF these are artifacts. An element with nothing on the pages, such as a leaf directive, is not given either, except a cell, so that each row has all its cells.
+- **Language:** the language of the document is the `lang` of the meta section. An element with a `lang` attribute gives its language to everything in it, as section 3.2 of `SPEC.md` says, and a `lang` record gives one to the words and images of a passage (section 4.3). In a tagged PDF, the words of such a passage are in a `Span` that states its language, and the `Figure` of an image in it states it too.
+- **Title and pages:** the `title` of the meta section, if there is one, is the name of the document, in place of the name of its file. Each page is known by its label (section 3.7). The headings make the outline of section 4.1, in which each heading is under the nearest heading before it whose level is less than its own.
+- **Form fields:** a form field is given as a line of text (`field`), a box to tick (`check`) or one option of a group (`choice`), with its name and with its value from the form section (section 2.3 of `SPEC.md`): the text typed into it, whether it is ticked, or whether it is the option chosen. A choice is also given with the `value` it stands for. The words that show a value on the page are not given again as text (section 5.1).
+- **Comments:** a comment is given with its text, who wrote it and when, and with its replies, where the passage or the block that it is about starts (section 6.9). A comment about the whole document comes after the body.
+- **Places:** each element is given with its place on the pages, from the records of its words, images, form fields and links. A viewer can then show on the page what is being read.
 
 ## 11. Open questions
 
