@@ -58,7 +58,7 @@ These keys have a fixed meaning. Any other key may be used, and has none.
 | `subject` | What the document is about, in a sentence. | At most one |
 | `keyword` | One keyword or phrase. | Any number, one per keyword |
 
-A date is a real calendar date. A time needs a zone. A language tag is checked for its shape only: two or three letters, then any number of parts of one to eight letters or digits, each after a hyphen.
+A date is a real calendar date. A time needs a zone. A language tag is checked for its shape only: two or three letters, then any number of parts of one to eight letters or digits, each after a hyphen. A checker warns about a file with no `title` or no `lang` (section 4.1).
 
 ### 2.2 Assets
 
@@ -361,6 +361,18 @@ A file that parses is valid when all of these also hold:
 - **Layout:** a layout section is written as section 10 of `LAYOUT.md` says (`bad-layout`), for a layout version the program knows (`unsupported-layout`), and the faces and images it names are assets of the file (`bad-layout`). Whether it is the layout of the document is for a program that lays the document out (`stale-layout`).
 - **Page references:** every `page` inline directive has an `of` attribute and no content (`bad-directive`), and its `of` names an id in the body (`unknown-id`).
 - **Other links:** every other target has a URL scheme (`relative-link`).
+
+### 4.1 Warnings
+
+A checker also reports warnings. A warning says that a valid file lacks something that some readers need, such as a reader who cannot see the pages. It does not make the file invalid, and no program does anything differently with a file because of one. `LAYOUT.md` gives the warnings of layout, such as `overfull-line`.
+
+A checker reports a warning in each of these cases:
+
+- **Title:** the meta section has no `title` entry (`no-title`).
+- **Language:** the meta section has no `lang` entry (`no-lang`). `lang` attributes in the body do not take its place, even when every block has one.
+- **Links:** a link has nothing that names it (`empty-link`). A link is named by any of these, anywhere in its content, also inside emphasis, strong, an inline directive or another link: a character of text or of a code span that is not a space, a tab or a line end, an image whose alternative text has such a character, or a page reference, which shows the label of a page. A form field names nothing. So a checker warns about `[](https://example.com)`, `[ ](https://example.com)` and `[![](asset:logo)](https://example.com)`. Links in a comment are checked as those of the body are.
+- **Headings:** a heading is more than one level below the heading before it, as `###` after `#` (`heading-gap`). The headings are taken in the order of the body, wherever they are: also in a quote, a list or a directive, as for the outline in section 4.1 of `LAYOUT.md`. A heading may be any number of levels above the one before it. After `#` and `###`, a `####` has no warning. A heading in a comment is neither checked nor counted.
+- **First heading:** the first of those headings is not of level 1, as in a body that starts with `##` (`first-heading`). The heading after it is compared with it as it is: after a first `##`, a `###` has no warning and a `####` has `heading-gap`. A body with no heading has no warning.
 
 ## 5. Limits
 
