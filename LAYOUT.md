@@ -383,7 +383,11 @@ Layout gives each link its place on the pages, so that a viewer can take the rea
 
 - **Place:** a box on every line that holds part of the link's content. Across, the box runs from the left end of the content's first glyph, space or inline box on the line to the right end of its last, without spaces that hang at the end of the line. Up and down, it runs as the background of the link's element would (section 6.8).
 - **Painting:** nothing is painted for a link. How a link looks is what the style gives its element. Among the items of a line, the boxes of its links come after the places of its comments and before its text.
-- **No place:** a link whose target is empty or holds a control character has no place.
+- **No place:** a link whose target is empty or holds a control character has no place. A header row that is repeated (section 8.3) keeps the places of its links on the page where the table starts.
+
+Links are counted from 0 in the order in which they start in the body, wherever they are: also in a heading, a quote, a list item, a table cell, a caption or a directive, and inside another inline element. Page references count with them. A link inside another link comes after the link around it. A link whose only content is an image is counted as well, and so are a link with no content and a link that has no place: the number of a link depends on the body alone. Links in the comments section are not on the pages, and are not counted.
+
+The layout gives each box of a link, with the link's number. A viewer can then tell which boxes are parts of one link, and can find the link in the body, with its text.
 
 ## 7. Lists and tables
 
@@ -594,7 +598,7 @@ Places are measured from the top left corner of the page, across and down. A bas
 | `comment <x> <y> <width> <height> <n>` | A place where a comment applies (section 6.9). Comments are counted from 0 in the order of the comments section. Nothing is painted for it. |
 | `field <x> <y> <width> <height> <name>` | The box of a form field (section 5.1), whose font is the font in force. The record of a `choice` ends with one more word, the value it stands for. What the field shows, such as its border and its value, is in the records after it. |
 | `heading <x> <y> <n>` | The place of a heading (section 4.1). Headings are counted from 0 in the order of the body. Nothing is painted for it. |
-| `link <x> <y> <width> <height> <target>` | The part of a link on one line (section 6.10), and where the link leads: `#` and an id of the body, or a URL. Nothing is painted for it. |
+| `link <x> <y> <width> <height> <n> <target>` | The part of a link on one line (section 6.10), and where the link leads: `#` and an id of the body, or a URL. Links are counted from 0 in the order of the body, and the records with one number are the parts of one link. Nothing is painted for it. |
 | `block <line>` | The part of the body that the words, images, form fields and links that follow on the page are of (section 4.2): the block of text that starts on that line of the body. `block <line> <cell>` is a cell of the table row on that line, and `block 0` is no part. A page starts with no part in force. Nothing is painted for it. |
 | `marker <line>` | As `block`, for the marker of the list item that starts on that line. |
 | `lang <tag>` | The language that an inline element gives the words and images that follow on the page (section 4.3), as a language tag. `lang` with no tag ends it: what follows is in the language of its part. A page starts with none in force. Nothing is painted for it. |
@@ -657,7 +661,6 @@ For running text the section is about two to three times as long as the text it 
 - **Tables across pages:** a row is never cut, so a row taller than a page overflows it. A table has no rows that are repeated at the bottom of each page, and nothing says on a continuation that the table goes on.
 - **Cells:** content is always at the top of its cell. A style cannot address one cell, or a cell by how many columns it takes, so a heading over several columns is aligned as its first column is.
 - **Leaders:** a row of dots between an entry in a table of contents and its page number.
-- **Links on the page:** the layout gives every id its anchor, but not yet the area that each link covers, which a viewer needs to make links work.
 - **Comments on paper:** comments have places on the pages but are not printed. A way to lay them out, in the margin or on pages of their own, is not specified.
 - **Footnotes and floats:** both break the rule that a block's position never depends on its page.
 - **Records of right-to-left text:** a `text` record gives the left end of each word. How it gives the direction a word is shaped in is not specified, since right-to-left layout is not implemented.
