@@ -84,6 +84,8 @@ Style applies to a tree of elements built from the body.
 
 Three inline directives are form fields, and their elements are `field`, `check` and `choice` (section 5.1).
 
+What a directive means (section 3.4 of `SPEC.md`) does not change its element. A `figure` is an element named `figure`, and its caption is a `p` like any other paragraph, not a `caption`.
+
 A header cell is a cell of a header row, or of one of the header columns that a `table` directive names.
 
 An element takes its id and classes from its attribute block, and a table row from the block that ends it. A cell has the classes of its column's `column` line, if the table has such lines, so `td.amount` selects the cells of a column that has the class `amount`. A `table` directive and the table it holds are one element, so a table gets its id and classes from the directive, and a table with no directive has none. Any other directive, and any inline directive, may not use the name of another element in this table (`reserved-name`).
@@ -361,7 +363,7 @@ An underline is drawn at the position and thickness given by the face's `post` t
 
 An inline element with a `background-color` paints it behind its content, on each line the content is on. Across, the background runs from the left end of the element's first glyph, space or inline box on the line to the right end of its last. Up and down, it runs from the ascent above the baseline to the descent below it, both of the element's primary face at the element's font size. Spaces that hang at the end of a line have no background. An inline element inside it has the same background, unless it sets one of its own. The backgrounds of a line are painted before its text.
 
-The default stylesheet gives a background to an inline directive named `mark`, so `:mark[these words]` is a highlight.
+`:mark[these words]` is a highlighted passage (section 3.4 of `SPEC.md`), and the default stylesheet gives an inline directive named `mark` a background, so that it looks like one.
 
 ### 6.9 Comments
 
@@ -517,6 +519,8 @@ A table of contents needs nothing more than this. It is an ordinary table or lis
 | [Method](#method) | :page{of=method} |
 ```
 
+In a `contents` directive, such a table or list is a table of contents to a program as well (section 3.4 of `SPEC.md`).
+
 ## 9. Default stylesheet
 
 ```css
@@ -557,7 +561,7 @@ figure { break-inside: avoid; }
 page-break { break-before: page; }
 ```
 
-`figure`, `note` and `page-break` are directive names. The body dialect gives them no meaning, and these rules give them conventional styling.
+`figure`, `note`, `mark` and `page-break` are directive names with a meaning (section 3.4 of `SPEC.md`). These rules give them a conventional look. A document's style may give them another, and what they mean stays the same.
 
 The default stylesheet sets no `font-family`. A document's style must set one, and must embed the faces its text uses: regular, and bold and italic wherever the body uses them.
 
