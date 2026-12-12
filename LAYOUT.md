@@ -229,6 +229,21 @@ A part is known by a line of the body, counted from 1 as the `at` of a comment c
 
 Rectangles are of no part: they are backgrounds, borders and lines, and say nothing.
 
+A program that gives the pages to a reader who cannot see them takes the text, its order and its structure from the body. The layout tells it where each part is, and not the order of reading: the records of a page are in painting order (section 10.1), so a cell of several rows, which is painted with the last of its rows (section 7.2), comes after the rest of its first row. The words of one part can also be on more than one page, where a cut falls between two of its lines (section 8.1).
+
+The words of a part spell its text. Put one after another in the order of their records, over all the pages that the part is on, they give the text of the part with the changes listed below, once spaces (U+0020), tabs and line feeds are taken out of both. A word can hold a space where no line may break after it, as the first word of `1 / 2` does. So a program counts the words off against the text of their part, as a viewer counts off the words of a field's value (section 5.1), and it never decides from the gap between two words whether a space is between them: the text of the part says so.
+
+The text of a heading, a paragraph or a cell is the one that section 2.4 of `SPEC.md` gives, in which each image, form field and page reference is one U+FFFC. A caption is a paragraph. The text of a code block is the lines between its fences, as they are written. Layout makes or changes text in these places, and nowhere else:
+
+- **Images, checks and choices:** the U+FFFC of an image, a `check` or a `choice` is in no word.
+- **Fields:** the U+FFFC of a `field` is spelled by the words of its value, which come after its box (section 5.1). If the field has no value, it is in no word.
+- **Page references:** the U+FFFC of a page reference is spelled by its label (section 8.4): the label of the page that has the `anchor` record of the id that it names.
+- **Numbers:** a number that is not shown as it is written (section 7.3) is spelled as it is shown, with the marks of the style.
+- **Soft hyphens:** a U+00AD is in no word. Where a line breaks at one, the hyphen-minus that layout adds at the end of the line (section 6.6) stands for it.
+- **Markers:** the text of a marker is the one that section 7.1 gives its item, `•` or the item's number and a full stop. It is not text of the body.
+
+Words of no part are not counted off. These rules are for text at level 0, which runs from left to right (section 6.3). How the words of text at another level spell their part is an open question (section 11).
+
 ### 4.3 Language of a passage
 
 An inline element may state the language of its content with a `lang` attribute (section 3.2 of `SPEC.md`). The layout says so for the words and images inside the element, so that a program that reads the pages aloud knows where another language starts and where it ends. A `lang` attribute that is not a language tag states nothing.
@@ -637,8 +652,9 @@ A layout has exactly one layout section, so that comparing two of them is compar
 
 A program that reads the section checks its form (`bad-layout`) and its version (`unsupported-layout`), and that every face names a font asset and every image an image asset (`bad-layout`). That much needs no layout.
 
+- **Checking the text:** a program can compare the words of each part with the text of the body (section 4.2), and needs no layout to do so. Words that do not spell their part are an error (`stale-layout`), as they are for a verifier. Without the style, a program does not know the marks of a number (section 7.3) or which marker a list item has (section 7.1). It then checks only the digits of a number in a column of numbers, in their order, and takes `•`, the item's number and a full stop, or no marker at all as right for a list item.
 - **Verifying:** a verifier lays the document out, writes the section that this gives, and compares it with the section in the file. Any difference is an error (`stale-layout`).
-- **Viewing:** a viewer paints the records and takes them at their word. The words in the section repeat text of the body, so a file can be made whose section shows something that its body does not say. Only verifying finds that. A viewer that has not verified a file should not show it as verified, and a program that wants what the document says reads the body, never the section.
+- **Viewing:** a viewer paints the records and takes them at their word. The words in the section repeat text of the body, and checking the text finds the words that do not. It does not find a word in the wrong place, a word that cannot be seen or a number with the wrong marks, so a file can still be made whose pages show something that its body does not say. Only verifying finds that. A viewer that has not verified a file should not show it as verified, and a program that wants what the document says reads the body, never the section.
 - **Changing the file:** the section records the layout of the file as it is, with the values of its form and the places of its comments. A program that changes any other section records the layout again or takes the section out. Filling in a field moves nothing (section 5.1), so only the records of what that field shows change. A comment moves nothing either (section 6.9), and adds only its own `comment` and `rect` records.
 
 For running text the section is about two to three times as long as the text it places.
@@ -660,5 +676,5 @@ For running text the section is about two to three times as long as the text it 
 - **Links on the page:** the layout gives every id its anchor, but not yet the area that each link covers, which a viewer needs to make links work.
 - **Comments on paper:** comments have places on the pages but are not printed. A way to lay them out, in the margin or on pages of their own, is not specified.
 - **Footnotes and floats:** both break the rule that a block's position never depends on its page.
-- **Records of right-to-left text:** a `text` record gives the left end of each word. How it gives the direction a word is shaped in is not specified, since right-to-left layout is not implemented.
+- **Records of right-to-left text:** a `text` record gives the left end of each word. How it gives the direction a word is shaped in is not specified, since right-to-left layout is not implemented. Nor is the order in the records of the words of a line whose text is not all at level 0, or whether a character that section 6.3 mirrors is in its word as its counterpart. Section 4.2 needs both to count those words off against the text of their part.
 - **Layout section and signatures:** the section changes when a form is filled in or a comment is added. A signature made before that cannot cover those records, unless they are kept apart from the rest.
