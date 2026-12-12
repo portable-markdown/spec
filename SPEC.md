@@ -160,7 +160,7 @@ Rules that differ from CommonMark:
 - **Indentation:** any other indented line is an error (`bad-indent`). There are no indented code blocks.
 - **List markers:** a line beginning with `* ` or `+ ` is an error (`bad-list-marker`).
 - **Paragraphs:** a paragraph ends at a blank line or at the start of any other block. An ordered list interrupts a paragraph only if it starts at 1.
-- **Tables:** a table starts at a line that begins with a pipe, if every line after it begins with one down to a delimiter row. The first such row is the delimiter row, and a later row of dashes is a row like any other. Every row has the same number of cells as the delimiter row. Write a literal pipe in a cell as `\|`.
+- **Tables:** a table starts at a line that begins with a pipe, if every line after it begins with one down to a delimiter row. The first such row is the delimiter row, and a later row of dashes is a row like any other. Every row has the same number of cells as the delimiter row. Write a literal pipe in a cell as `\|`. In a code span of a cell too, `\|` is a pipe, though a backslash is an ordinary character anywhere else in a code span.
 
 Directive names match `[a-z][a-z0-9-]*`, for inline directives too (section 3.3). The set is open. Sections 3.4 and 3.5 give a meaning to a few names, and any other name has none. The samples use `figure`, `note` and `page-break`.
 
