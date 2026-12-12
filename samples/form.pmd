@@ -12,25 +12,25 @@ Fill in this form and send the file back by 30 October. The answers are in the f
 
 | Question | Answer |
 |:--|:--|
-| Full name | :field{name=full-name} |
-| Email | :field{name=email} |
-| Organisation | :field{name=organisation} |
+| :label[Full name]{for=full-name} | :field{name=full-name} |
+| :label[Email]{for=email} | :field{name=email} |
+| :label[Organisation]{for=organisation} | :field{name=organisation} |
 
 ## Days
 
-:check{name=day-1} Day 1: how a line is broken
+:check{name=day-1} :label[Day 1: how a line is broken]{for=day-1}
 
-:check{name=day-2} Day 2: fonts and shaping
+:check{name=day-2} :label[Day 2: fonts and shaping]{for=day-2}
 
-## Lunch
+## :label[Lunch]{for=lunch}
 
-:choice{name=lunch value=standard} Standard
-:choice{name=lunch value=vegetarian} Vegetarian
-:choice{name=lunch value=none} No lunch
+:choice{name=lunch value=standard} :label[Standard]{for=lunch value=standard}
+:choice{name=lunch value=vegetarian} :label[Vegetarian]{for=lunch value=vegetarian}
+:choice{name=lunch value=none} :label[No lunch]{for=lunch value=none}
 
 ## Anything else
 
-Tell us what we should know: :field{name=notes .wide}
+:label[Tell us what we should know:]{for=notes} :field{name=notes .wide}
 %PMD:style
 /* Fonts: Noto Serif, subsets for Latin text.
    Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic).
