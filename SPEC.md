@@ -152,6 +152,7 @@ A block starts at the first column of its container. Blank lines separate blocks
 | Rule | Three or more hyphens, asterisks or underscores, all the same, and nothing else on the line but spaces or tabs between them or after them: `---`, `***`, `_ _ _`. |
 | Directive | `::: name {attributes}`, closed by a line of three or more colons. The content is blocks. Directives nest. |
 | Leaf directive | `:: name {attributes}` on one line, with no content. |
+| HTML | A line that starts as an HTML block of CommonMark starts: with a tag such as `<div>` or `</div>`, with `<!--`, with `<?`, with `<!` and a letter, or with `<![CDATA[`. The block is its lines as they are written. A document that holds one is not valid (section 4). |
 
 Rules that differ from CommonMark:
 
@@ -163,6 +164,7 @@ Rules that differ from CommonMark:
 - **Paragraphs:** a paragraph ends at a blank line or at the start of any other block. An ordered list interrupts a paragraph only if it starts at 1, and a list item with nothing after its marker does not interrupt one.
 - **Lines that go on:** a line of a paragraph need not repeat the `>` of the quote or the indentation of the list item that holds the paragraph, as in CommonMark. If the line starts no other block, the paragraph goes on with it: after `> a`, the line `b` is in the quote. A line under such a paragraph makes no heading of it, and a row of a table is not written so.
 - **Tables:** a table starts at a line that begins with a pipe, if every line after it begins with one down to a delimiter row. The first such row is the delimiter row, and a later row of dashes is a row like any other. Every row has the same number of cells as the delimiter row. Write a literal pipe in a cell as `\|`. In a code span of a cell too, `\|` is a pipe, though a backslash is an ordinary character anywhere else in a code span.
+- **HTML:** a block of HTML starts and ends as CommonMark says for its HTML blocks, by their seven conditions, so that every other line of the body has the reading that CommonMark gives it. A comment, a processing instruction, a declaration, a CDATA section, and a block that starts with `<pre`, `<script`, `<style` or `<textarea`, end with the line that holds their end: `-->` for a comment. A block that starts with another tag ends before a blank line. One that starts with a tag that CommonMark does not name, such as `<span>`, has the tag alone on its first line and does not end a paragraph. Nothing in a block of HTML is read: it is its lines as they are written, with the spaces that start them, and a tab in it stays a tab as it does in a code block. Two things are not as in CommonMark. A block that goes on to the end of what holds it does not hold the blank lines that come last. And in a directive, a block of HTML ends before the line that closes the directive, at the latest. PMD gives HTML no meaning. It is read so that what is around it is read as CommonMark reads it, and so that a checker can say where it is.
 
 Directive names match `[a-z][a-z0-9-]*`, for inline directives too (section 3.3). The set is open. Sections 3.4 and 3.5 give a meaning to a few names, and any other name has none. The samples use `figure`, `note` and `page-break`.
 
@@ -193,6 +195,7 @@ The motto is :span[liberté, égalité, fraternité]{lang=fr}.
 | Hard break | A backslash, or two or more spaces, at the end of a line that is not the last of its block. |
 | Escape | A backslash before any ASCII punctuation character. |
 | Character by name or by number | `&copy;`, `&#169;` or `&#xA9;`, which are all ©. |
+| HTML | A tag, a comment, a processing instruction, a declaration or a CDATA section, as CommonMark says for its raw HTML: `<b>`, `</b>`, `<!-- note -->`. A document that holds one is not valid (section 4). |
 
 - **Emphasis:** a run of asterisks or of underscores opens and closes emphasis as CommonMark says. A run can open if the character after it is not whitespace, and if that character is punctuation, only when the character before the run is whitespace or punctuation. It can close by the same rule with the two sides exchanged, so `a*"b"*` holds no emphasis. A run of underscores that could do both opens only after punctuation and closes only before it, so the underscores of `snake_case_name` are text. A run pairs with a run of its own character, by CommonMark's delimiter algorithm, including its rule of three. Unpaired asterisks and underscores are text.
 - **Whitespace and punctuation:** for emphasis, whitespace is a tab, a line end, a form feed or a character of the Unicode general category Zs, and the start and the end of the text count as whitespace. Punctuation is a character of the general categories P and S. The categories are those of Unicode 16.0.0.
@@ -201,7 +204,8 @@ The motto is :span[liberté, égalité, fraternité]{lang=fr}.
 - **Targets:** a target is written as it is, or between `<` and `>`. Written as it is, it holds no space and no control character, and the parentheses in it are balanced, nested at most eight deep, or escaped. Between `<` and `>` it holds spaces too, and no line end, and a `<` or a `>` in it is escaped: `[text](<a file.pdf>)`. A target can be empty, as in `[text]()`. Spaces, tabs and one line end may stand before the target and after it.
 - **Titles:** a link or an image may have a title, which comes after the target and after one space or more: `[text](target "title")`. It is written between double quotes, between single quotes or between parentheses. The mark that closes it is in the title only after a backslash, and so is either parenthesis in a title between parentheses. A title may go over several lines, and a backslash and a character by name or by number are read in it as in text. The title is kept with the link or the image, and it is not shown on the page.
 - **Inline directives:** the name follows the colon directly, and the bracket or the attribute block follows the name directly. After `[content]`, an attribute block may follow the closing bracket directly. The content is inlines, and the brackets pair as a link's do. A colon that comes straight after a letter, a digit or another colon starts no directive, so `10:30[a]` and `a::b[c]` are text. So is a colon whose name has neither part after it, as in `:name`. An attribute block that is not valid attribute syntax is text.
-- **Precedence:** code spans and addresses between `<` and `>` bind tightest, then links, images and inline directives, then emphasis.
+- **HTML:** HTML in a line is found where CommonMark finds it, so that the text around it is read as CommonMark reads it: in `*a <b title="*">`, the second asterisk is in the tag, and nothing is emphasized. A tag may go on to the next line. Nothing in it is read: it is the characters it is written with. After a backslash, a `<` starts no HTML: `\<b>` is text.
+- **Precedence:** code spans, addresses between `<` and `>` and HTML bind tightest, then links, images and inline directives, then emphasis.
 - **Line ends:** a line end inside a paragraph is a soft break. Spaces around it are dropped. In a code span a line end is a space, and the spaces before it stay.
 
 ### 3.4 Directives with a meaning
@@ -360,8 +364,9 @@ What CommonMark gives a meaning and PMD 0.1 reads as the text it is:
 
 | Written | CommonMark |
 |:--|:--|
-| HTML, a comment included | HTML |
 | A link or an image by reference, `[text][name]`, and its definition, `[name]: target` | A link or an image, and nothing for the definition |
+
+HTML is read where CommonMark reads it, but for the two things that section 3.1 says of where a block of HTML ends. PMD 0.1 gives it no meaning, and a document that holds it is not valid (`raw-html`, section 4).
 
 Footnotes, strikethrough, task lists and math are not in CommonMark and not in 0.1. Text that uses their syntax is read as plain text.
 
@@ -383,6 +388,7 @@ A file that parses is valid when all of these also hold:
 - **Layout:** a layout section is written as section 10 of `LAYOUT.md` says (`bad-layout`), for a layout version the program knows (`unsupported-layout`), and the faces and images it names are assets of the file (`bad-layout`). Whether it is the layout of the document is for a program that lays the document out (`stale-layout`).
 - **Page references:** every `page` inline directive has an `of` attribute and no content (`bad-directive`), and its `of` names an id in the body (`unknown-id`).
 - **Other links:** every other target has a URL scheme (`relative-link`).
+- **HTML:** the body and the comments hold no HTML, neither as a block nor in a line (`raw-html`). A backslash before the `<` makes text of it.
 
 ## 5. Limits
 
