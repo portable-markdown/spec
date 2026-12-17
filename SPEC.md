@@ -96,7 +96,7 @@ Filling in a form changes the form section and nothing else. The body, the style
 
 ### 2.4 Comments
 
-The comments section holds what readers have to say about the document: notes, questions, replies and highlighted passages. It is written in the syntax of the body (section 3) and holds `comment` directives and nothing else, one for each comment. The content of the directive is the comment's text.
+The comments section holds what readers have to say about the document: notes, questions, replies and highlighted passages. It is written in the syntax of the body (section 3) and holds `comment` directives and nothing else, one for each comment. The content of the directive is the comment's text. A definition (section 3.1) in the comments section names its target for the comments, and one in the body for the body.
 
 ```
 %PMD:comments
@@ -152,6 +152,7 @@ A block starts at the first column of its container. Blank lines separate blocks
 | Rule | Three or more hyphens, asterisks or underscores, all the same, and nothing else on the line but spaces or tabs between them or after them: `---`, `***`, `_ _ _`. |
 | Directive | `::: name {attributes}`, closed by a line of three or more colons. The content is blocks. Directives nest. |
 | Leaf directive | `:: name {attributes}` on one line, with no content. |
+| Definition | `[name]: target "title"` at the start of a paragraph. It gives a name to a target, for the links and the images by reference of section 3.3. It is no block of the document, and nothing of it is shown. |
 | HTML | A line that starts as an HTML block of CommonMark starts: with a tag such as `<div>` or `</div>`, with `<!--`, with `<?`, with `<!` and a letter, or with `<![CDATA[`. The block is its lines as they are written. A document that holds one is not valid (section 4). |
 
 Rules that differ from CommonMark:
@@ -164,6 +165,7 @@ Rules that differ from CommonMark:
 - **Paragraphs:** a paragraph ends at a blank line or at the start of any other block. An ordered list interrupts a paragraph only if it starts at 1, and a list item with nothing after its marker does not interrupt one.
 - **Lines that go on:** a line of a paragraph need not repeat the `>` of the quote or the indentation of the list item that holds the paragraph, as in CommonMark. If the line starts no other block, the paragraph goes on with it: after `> a`, the line `b` is in the quote. A line under such a paragraph makes no heading of it, and a row of a table is not written so.
 - **Tables:** a table starts at a line that begins with a pipe, if every line after it begins with one down to a delimiter row. The first such row is the delimiter row, and a later row of dashes is a row like any other. Every row has the same number of cells as the delimiter row. Write a literal pipe in a cell as `\|`. In a code span of a cell too, `\|` is a pipe, though a backslash is an ordinary character anywhere else in a code span.
+- **Definitions:** a definition is read as CommonMark says for its link reference definitions. It is a name between brackets, a colon, a target and a title, which may be left out: `[spec]: https://example.org/spec "The specification"`. The target and the title are written as those of a link are (section 3.3), but a target that is not between `<` and `>` is not empty. The target may be on the line after the colon, and the title on the line after the target. Nothing follows the title on its line, or the target if there is no title: with something after a title that has a line of its own, the definition ends before that line, and with something after anything else, the lines are no definition. The name holds 999 characters at most, with something among them that is not a space, a tab or a line end, and a bracket in it has a backslash before it. A paragraph starts with any number of definitions, and what comes after them is the paragraph, which starts on the line where its text starts. A definition does not end a paragraph: it comes first, or after a blank line or another block. Under definitions alone a line of `=` or of one or two hyphens is text, since there is nothing to make a heading of. A definition is written anywhere in the body, in a quote, a list item or a directive too, before or after what names it, and it gives its name for all of the body. Of two definitions of one name, the first counts. Two names are the same if they differ in the case of their letters, by the case folding of Unicode, and in which spaces, tabs and line ends are between their words, and in nothing else: `[The  Spec]` names the definition above. A backslash is a character of a name like any other, so `[a\*]` is not the name `a*`.
 - **HTML:** a block of HTML starts and ends as CommonMark says for its HTML blocks, by their seven conditions, so that every other line of the body has the reading that CommonMark gives it. A comment, a processing instruction, a declaration, a CDATA section, and a block that starts with `<pre`, `<script`, `<style` or `<textarea`, end with the line that holds their end: `-->` for a comment. A block that starts with another tag ends before a blank line. One that starts with a tag that CommonMark does not name, such as `<span>`, has the tag alone on its first line and does not end a paragraph. Nothing in a block of HTML is read: it is its lines as they are written, with the spaces that start them, and a tab in it stays a tab as it does in a code block. Two things are not as in CommonMark. A block that goes on to the end of what holds it does not hold the blank lines that come last. And in a directive, a block of HTML ends before the line that closes the directive, at the latest. PMD gives HTML no meaning. It is read so that what is around it is read as CommonMark reads it, and so that a checker can say where it is.
 
 Directive names match `[a-z][a-z0-9-]*`, for inline directives too (section 3.3). The set is open. Sections 3.4 and 3.5 give a meaning to a few names, and any other name has none. The samples use `figure`, `note` and `page-break`.
@@ -189,8 +191,8 @@ The motto is :span[liberté, égalité, fraternité]{lang=fr}.
 | Emphasis | `*text*` or `_text_` |
 | Strong | `**text**` or `__text__` |
 | Code | Text between runs of the same number of backticks. |
-| Link | `[text](target)`, or an address between `<` and `>`, which is both the text and the target: `<https://example.org/>`. Before an e-mail address, as in `<name@example.org>`, the target has `mailto:`. What an address is, is as CommonMark says for its autolinks. |
-| Image | `![alternative text](asset:id)` |
+| Link | `[text](target)`, or `[text][name]`, `[name][]` or `[name]` with the name of a definition (section 3.1), or an address between `<` and `>`, which is both the text and the target: `<https://example.org/>`. Before an e-mail address, as in `<name@example.org>`, the target has `mailto:`. What an address is, is as CommonMark says for its autolinks. |
+| Image | `![alternative text](asset:id)`, or `![alternative text][name]`, `![name][]` or `![name]` with the name of a definition. |
 | Inline directive | `:name[content]{attributes}`. Either part may be left out, but not both. |
 | Hard break | A backslash, or two or more spaces, at the end of a line that is not the last of its block. |
 | Escape | A backslash before any ASCII punctuation character. |
@@ -203,6 +205,7 @@ The motto is :span[liberté, égalité, fraternité]{lang=fr}.
 - **Links:** a link holds no link. Of two that are written one in the other, the inner one is the link, and the brackets of the outer one are text. An image holds a link, and a link holds an image.
 - **Targets:** a target is written as it is, or between `<` and `>`. Written as it is, it holds no space and no control character, and the parentheses in it are balanced, nested at most eight deep, or escaped. Between `<` and `>` it holds spaces too, and no line end, and a `<` or a `>` in it is escaped: `[text](<a file.pdf>)`. A target can be empty, as in `[text]()`. Spaces, tabs and one line end may stand before the target and after it.
 - **Titles:** a link or an image may have a title, which comes after the target and after one space or more: `[text](target "title")`. It is written between double quotes, between single quotes or between parentheses. The mark that closes it is in the title only after a backslash, and so is either parenthesis in a title between parentheses. A title may go over several lines, and a backslash and a character by name or by number are read in it as in text. The title is kept with the link or the image, and it is not shown on the page.
+- **Links by reference:** a link or an image may name a definition where its target would be, as in CommonMark: `[text][name]`, or `[name][]` and `[name]`, where the text is the name too. It is one only if the body holds a definition of that name. If it holds none, the brackets are text, as they are in `[1]` and in `a[i][j]`. A target in parentheses comes first: `[name](target)` is a link to that target. With a name in brackets straight after it, the text is not a name: `[a][b]` is text if `b` has no definition, though `a` has one. Text that holds a bracket with no backslash before it is no name, and `[]` and brackets that hold only spaces name nothing. The link or the image has the target and the title of the definition, as if it were written with them, and the rules of section 4 for targets hold for it.
 - **Inline directives:** the name follows the colon directly, and the bracket or the attribute block follows the name directly. After `[content]`, an attribute block may follow the closing bracket directly. The content is inlines, and the brackets pair as a link's do. A colon that comes straight after a letter, a digit or another colon starts no directive, so `10:30[a]` and `a::b[c]` are text. So is a colon whose name has neither part after it, as in `:name`. An attribute block that is not valid attribute syntax is text.
 - **HTML:** HTML in a line is found where CommonMark finds it, so that the text around it is read as CommonMark reads it: in `*a <b title="*">`, the second asterisk is in the tag, and nothing is emphasized. A tag may go on to the next line. Nothing in it is read: it is the characters it is written with. After a backslash, a `<` starts no HTML: `\<b>` is text.
 - **Precedence:** code spans, addresses between `<` and `>` and HTML bind tightest, then links, images and inline directives, then emphasis.
@@ -360,12 +363,6 @@ What CommonMark reads and PMD 0.1 refuses:
 |:--|:--|:--|
 | A code block with no closing line | A code block, which ends where its container ends | `unclosed-fence` |
 
-What CommonMark gives a meaning and PMD 0.1 reads as the text it is:
-
-| Written | CommonMark |
-|:--|:--|
-| A link or an image by reference, `[text][name]`, and its definition, `[name]: target` | A link or an image, and nothing for the definition |
-
 HTML is read where CommonMark reads it, but for the two things that section 3.1 says of where a block of HTML ends. PMD 0.1 gives it no meaning, and a document that holds it is not valid (`raw-html`, section 4).
 
 Footnotes, strikethrough, task lists and math are not in CommonMark and not in 0.1. Text that uses their syntax is read as plain text.
@@ -394,6 +391,7 @@ A file that parses is valid when all of these also hold:
 
 - Quotes, list items and directives nest at most 32 deep (`too-deep`).
 - Emphasis, links and inline directives nest at most 32 deep. Deeper markers are text.
+- The name of a definition holds at most 999 characters. A longer one names nothing.
 - A formula is at most 255 bytes long, and its brackets and minus signs nest at most 32 deep (`bad-formula`).
 
 ## 6. Open questions
