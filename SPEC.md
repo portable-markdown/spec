@@ -144,7 +144,7 @@ A block starts at the first column of its container. Blank lines separate blocks
 |:--|:--|
 | Heading | `#` to `######`, then a space or a tab and text, or nothing. A run of `#` at the end of the line, after a space or a tab, closes the heading and is no part of its text. An attribute block may end the line, after such a run if there is one. Or the lines of a paragraph over a line of `=`, for level 1, or of `-`, for level 2: the line is of any length, and an attribute block may end the last line of the text. |
 | Paragraph | Consecutive lines of text. |
-| Code block | Three or more backticks or tildes and an optional info string, closed by a line of at least as many of the same character. After backticks the info string holds no backtick. In the info string, escapes and characters by name or by number are read as in text. Or lines indented by four spaces or more, where no paragraph is open: such a block has no info string. |
+| Code block | Three or more backticks or tildes and an optional info string, closed by a line of at least as many of the same character. With no such line the block ends where what holds it ends, as in CommonMark: a quote, a list item or the body. The document is then not valid (`unclosed-fence`, section 4). After backticks the info string holds no backtick. In the info string, escapes and characters by name or by number are read as in text. Or lines indented by four spaces or more, where no paragraph is open: such a block has no info string. |
 | Quote | Lines beginning with `>`. The content is blocks. |
 | Bulleted list | Items beginning with `- `, `* ` or `+ `. An item that begins with another of the three starts another list. |
 | Ordered list | Items beginning with one to nine digits and `. ` or `) `. The first number is the list's start. An item with the other of the two marks starts another list. |
@@ -158,7 +158,7 @@ A block starts at the first column of its container. Blank lines separate blocks
 Rules that differ from CommonMark:
 
 - **List items:** the content of an item starts where its text starts on the line of the marker, one to four spaces after it, and the lines after the first are indented as far as that: by two spaces under `- a`, by three under `1. a`, by four under `-   a`, and by as many more as there are before the marker. If nothing follows the marker on its line, the content starts one space after it, on the next line: an item starts with one blank line at most, and a second ends it with nothing in it. A line that is indented less than the content is not in the item, unless it goes on with a paragraph. A line of only spaces is a blank line of the item, and in a code block of the item it keeps the spaces it has beyond that indentation.
-- **Code blocks:** the text of a code block is its lines as they are written, with one exception, so that a code block can show a section marker: a line that begins with one or more backslashes and then `%PMD:` holds one backslash fewer. `\%PMD:end` is the line `%PMD:end`, and `\\%PMD:end` is the line `\%PMD:end`. The exception is for a code block between lines of backticks or tildes. In a code block of indented lines no line can be a section marker, and every line is as it is written.
+- **Code blocks:** the text of a code block is its lines as they are written, with one exception, so that a code block can show a section marker: a line that begins with one or more backslashes and then `%PMD:` holds one backslash fewer. `\%PMD:end` is the line `%PMD:end`, and `\\%PMD:end` is the line `\%PMD:end`. The exception is for a code block between lines of backticks or tildes. In a code block of indented lines no line can be a section marker, and every line is as it is written. A line of colons in a code block is a line of its text, so a code block with no closing line takes the line that would close the directive it is in, and the directive is not closed.
 - **Indentation:** one to three spaces before a block say nothing, as in CommonMark: `  # A` is a heading. So it is before the `>` of a quote, the marker of a list item, a row of a table, the line under a heading, and the lines that open and close a directive or a code block. A code block between lines of backticks or tildes whose first line is indented holds its lines without that many spaces, or without those that a line has if it has fewer. A line of a paragraph after the first may be indented by any number of spaces, which are not of its text. A line indented by four spaces or more that goes on with no paragraph starts a code block, as in CommonMark. The block holds such lines without their first four spaces, and the blank lines between them, each without its first four spaces if it has as many. It ends before a line that is not blank and is indented by less, and the blank lines before that line are not of the block. In a list item the four spaces are counted from where the content of the item starts: `-`, five spaces and `a` is an item that holds the code `a`.
 - **Tabs:** where spaces indent a line, or follow the `>` of a quote or the marker of a list item, a tab stands for the spaces that reach the next column that is a multiple of four, as in CommonMark. A line that starts with a tab is indented by four spaces, and `-`, a tab and `a` is a list item whose content starts in the fifth column. A tab is not replaced: in a code block it stays a tab, but for one of which a part is the indentation that the block or its list item takes away, and what is left of that one is spaces.
 - **Rules:** a line that can be a rule is one, and no list item: `- - -` and `* * *` are rules. Straight under a line of a paragraph, a line of hyphens makes a heading of the paragraph instead.
@@ -355,13 +355,9 @@ A formula reads the numbers as the cells hold them, not as other formulas would 
 
 ### 3.6 Differences from CommonMark
 
-PMD 0.1 reads the following otherwise than CommonMark 0.31.2 does. They are differences of this version, for a later one to close or to keep as stated exceptions. The list was made by reading the examples of the CommonMark specification, and it may not be complete.
+PMD 0.1 reads every example of the CommonMark 0.31.2 specification as CommonMark reads it. The differences that are known are below. They are of this version, for a later one to close or to keep as stated exceptions, and the list may not be complete.
 
-What CommonMark reads and PMD 0.1 refuses:
-
-| Written | CommonMark | PMD 0.1 |
-|:--|:--|:--|
-| A code block with no closing line | A code block, which ends where its container ends | `unclosed-fence` |
+Some of what CommonMark reads is not valid in a document: HTML, a code block with no closing line, an image that is not an asset of the file, a link with no scheme that is not to a place in the body (section 4).
 
 HTML is read where CommonMark reads it, but for the two things that section 3.1 says of where a block of HTML ends. PMD 0.1 gives it no meaning, and a document that holds it is not valid (`raw-html`, section 4).
 
@@ -386,6 +382,7 @@ A file that parses is valid when all of these also hold:
 - **Page references:** every `page` inline directive has an `of` attribute and no content (`bad-directive`), and its `of` names an id in the body (`unknown-id`).
 - **Other links:** every other target has a URL scheme (`relative-link`).
 - **HTML:** the body and the comments hold no HTML, neither as a block nor in a line (`raw-html`). A backslash before the `<` makes text of it.
+- **Code blocks:** every code block that starts with a line of backticks or tildes has its closing line (`unclosed-fence`).
 
 ## 5. Limits
 
