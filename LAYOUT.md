@@ -79,7 +79,7 @@ Style applies to a tree of elements built from the body.
 | `table` directive, its caption | `table`, `caption` |
 | Rule | `hr` |
 | Directive, leaf directive | An element named after the directive |
-| Emphasis, strong, code span, link, image | `em`, `strong`, `code`, `a`, `img` |
+| Emphasis, strong, struck text, code span, link, image | `em`, `strong`, `del`, `code`, `a`, `img` |
 | Inline directive | An element named after the directive |
 
 Three inline directives are form fields, and their elements are `field`, `check` and `choice` (section 5.1).
@@ -88,7 +88,7 @@ A header cell is a cell of a header row, or of one of the header columns that a 
 
 An element takes its id and classes from its attribute block, and a table row from the block that ends it. A cell has the classes of its column's `column` line, if the table has such lines, so `td.amount` selects the cells of a column that has the class `amount`. A `table` directive and the table it holds are one element, so a table gets its id and classes from the directive, and a table with no directive has none. Any other directive, and any inline directive, may not use the name of another element in this table (`reserved-name`).
 
-Every element has a fixed role: `em`, `strong`, `code`, `a`, `img` and the element of an inline directive are inline, and every other element is a block. There is no `display` property. One name may serve a directive and an inline directive. A selector with that name matches both, and each takes from the rule the properties that apply to its role.
+Every element has a fixed role: `em`, `strong`, `del`, `code`, `a`, `img` and the element of an inline directive are inline, and every other element is a block. There is no `display` property. One name may serve a directive and an inline directive. A selector with that name matches both, and each takes from the rule the properties that apply to its role.
 
 ### 3.2 Selectors
 
@@ -110,7 +110,7 @@ Specificity is counted as in CSS: ids, then classes, then types. Between rules o
 | `direction` | `ltr`, `rtl` | yes |
 | `text-align` | `start`, `end`, `center`, `justify` | yes |
 | `text-indent` | Length | yes |
-| `text-decoration` | `none`, `underline` | yes |
+| `text-decoration` | `none`, or `underline`, `line-through` or the two | yes |
 | `orphans`, `widows` | A whole number of at least 1 | yes |
 | `list-style-type` | `disc`, `decimal`, `none` | yes |
 | `number-decimal`, `number-minus` | A quoted mark (section 7.3) | yes |
@@ -361,7 +361,7 @@ The spare height is the line height minus the ascent and the descent. The baseli
 
 An inline image or a form field that reaches further above the baseline than the line does makes the line taller by the difference, and the baseline moves down by as much. One that reaches further below the baseline than the line does makes the line taller by that difference, below the baseline.
 
-An underline is drawn at the position and thickness given by the face's `post` table, scaled to the font size.
+An underline is drawn at the position and thickness given by the face's `post` table, scaled to the font size. A line through the text is drawn at the position and thickness that the face's `OS/2` table gives for a strikeout, scaled the same way. `text-decoration` is inherited and set as a whole, so a rule that sets one line takes the other away: the default stylesheet gives both to a link in struck text and to struck text in a link.
 
 An inline element with a `background-color` paints it behind its content, on each line the content is on. Across, the background runs from the left end of the element's first glyph, space or inline box on the line to the right end of its last. Up and down, it runs from the ascent above the baseline to the descent below it, both of the element's primary face at the element's font size. Spaces that hang at the end of a line have no background. An inline element inside it has the same background, unless it sets one of its own. The backgrounds of a line are painted before its text.
 
@@ -585,6 +585,8 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; line-height: 1.2; margin-top: 1.4em; 
 strong, th { font-weight: 700; }
 em { font-style: italic; }
 a { text-decoration: underline; }
+del { text-decoration: line-through; }
+del a, a del { text-decoration: underline line-through; }
 pre { direction: ltr; }
 
 blockquote { margin-inline-start: 1.5em; }
@@ -634,7 +636,7 @@ Places are measured from the top left corner of the page, across and down. A bas
 | `version <n>` | The layout version (section 1.1). It is the first line. |
 | `face <asset>` | A font face, by the id of its font asset. The faces follow the version, and are numbered from 0 in the order they stand in. |
 | `page <width> <height> <label>` | A page of that size starts. The label is the page's number as section 3.7 writes it. The records up to the next `page` are on this page. |
-| `rect <x> <y> <width> <height> <colour>` | A filled rectangle. Backgrounds, borders, underlines and the highlights of quoted passages are all rectangles. |
+| `rect <x> <y> <width> <height> <colour>` | A filled rectangle. Backgrounds, borders, underlines, lines through text and the highlights of quoted passages are all rectangles. |
 | `font <face> <size> <colour> <features>` | The font of the words and the form fields that follow on the page: the number of a face, the font size, the colour of the text, and then any number of features. |
 | `text <baseline> <x> <word> ...` | Words on one baseline, in the font in force. Each word comes after the place of its left end. |
 | `image <x> <y> <width> <height> <asset>` | An image asset, stretched to fill the rectangle. |

@@ -190,6 +190,7 @@ The motto is :span[liberté, égalité, fraternité]{lang=fr}.
 |:--|:--|
 | Emphasis | `*text*` or `_text_` |
 | Strong | `**text**` or `__text__` |
+| Struck text | `~~text~~` or `~text~` |
 | Code | Text between runs of the same number of backticks. |
 | Link | `[text](target)`, or `[text][name]`, `[name][]` or `[name]` with the name of a definition (section 3.1), or an address between `<` and `>`, which is both the text and the target: `<https://example.org/>`. Before an e-mail address, as in `<name@example.org>`, the target has `mailto:`. What an address is, is as CommonMark says for its autolinks. |
 | Image | `![alternative text](asset:id)`, or `![alternative text][name]`, `![name][]` or `![name]` with the name of a definition. |
@@ -200,6 +201,7 @@ The motto is :span[liberté, égalité, fraternité]{lang=fr}.
 | HTML | A tag, a comment, a processing instruction, a declaration or a CDATA section, as CommonMark says for its raw HTML: `<b>`, `</b>`, `<!-- note -->`. A document that holds one is not valid (section 4). |
 
 - **Emphasis:** a run of asterisks or of underscores opens and closes emphasis as CommonMark says. A run can open if the character after it is not whitespace, and if that character is punctuation, only when the character before the run is whitespace or punctuation. It can close by the same rule with the two sides exchanged, so `a*"b"*` holds no emphasis. A run of underscores that could do both opens only after punctuation and closes only before it, so the underscores of `snake_case_name` are text. A run pairs with a run of its own character, by CommonMark's delimiter algorithm, including its rule of three. Unpaired asterisks and underscores are text.
+- **Struck text:** a run of one tilde or of two opens and closes struck text, as in GitHub Flavored Markdown. It can open and close where a run of asterisks can, so inside a word too, and it pairs with the nearest run before it that has as many tildes. A run of three tildes or more is text, and so is a run that pairs with none. Write a tilde that is text as `\~`.
 - **Whitespace and punctuation:** for emphasis, whitespace is a tab, a line end, a form feed or a character of the Unicode general category Zs, and the start and the end of the text count as whitespace. Punctuation is a character of the general categories P and S. The categories are those of Unicode 16.0.0.
 - **Characters by name and by number:** `&name;` is the character, or the two, that the HTML Standard gives that name. The names are its 2,125 that end with a semicolon, and the case of their letters counts. `&#` with one to seven digits and a semicolon, and `&#x` with one to six hexadecimal digits and a semicolon, are the character of that number, and U+FFFD where the number is zero or is no character. What they give is text: it opens and closes nothing, and a space written so stays at the end of a line. They are read in text, in targets and in the info string of a code block, and not in code. Any other ampersand is text.
 - **Links:** a link holds no link. Of two that are written one in the other, the inner one is the link, and the brackets of the outer one are text. An image holds a link, and a link holds an image.
@@ -208,7 +210,7 @@ The motto is :span[liberté, égalité, fraternité]{lang=fr}.
 - **Links by reference:** a link or an image may name a definition where its target would be, as in CommonMark: `[text][name]`, or `[name][]` and `[name]`, where the text is the name too. It is one only if the body holds a definition of that name. If it holds none, the brackets are text, as they are in `[1]` and in `a[i][j]`. A target in parentheses comes first: `[name](target)` is a link to that target. With a name in brackets straight after it, the text is not a name: `[a][b]` is text if `b` has no definition, though `a` has one. Text that holds a bracket with no backslash before it is no name, and `[]` and brackets that hold only spaces name nothing. The link or the image has the target and the title of the definition, as if it were written with them, and the rules of section 4 for targets hold for it.
 - **Inline directives:** the name follows the colon directly, and the bracket or the attribute block follows the name directly. After `[content]`, an attribute block may follow the closing bracket directly. The content is inlines, and the brackets pair as a link's do. A colon that comes straight after a letter, a digit or another colon starts no directive, so `10:30[a]` and `a::b[c]` are text. So is a colon whose name has neither part after it, as in `:name`. An attribute block that is not valid attribute syntax is text.
 - **HTML:** HTML in a line is found where CommonMark finds it, so that the text around it is read as CommonMark reads it: in `*a <b title="*">`, the second asterisk is in the tag, and nothing is emphasized. A tag may go on to the next line. Nothing in it is read: it is the characters it is written with. After a backslash, a `<` starts no HTML: `\<b>` is text.
-- **Precedence:** code spans, addresses between `<` and `>` and HTML bind tightest, then links, images and inline directives, then emphasis.
+- **Precedence:** code spans, addresses between `<` and `>` and HTML bind tightest, then links, images and inline directives, then emphasis and struck text.
 - **Line ends:** a line end inside a paragraph is a soft break. Spaces around it are dropped. In a code span a line end is a space, and the spaces before it stay.
 
 ### 3.4 Directives with a meaning
@@ -363,7 +365,9 @@ Tables are not in CommonMark. They are those of GitHub Flavored Markdown, read a
 
 HTML is read where CommonMark reads it, but for the two things that section 3.1 says of where a block of HTML ends. PMD 0.1 gives it no meaning, and a document that holds it is not valid (`raw-html`, section 4).
 
-Footnotes, strikethrough, task lists and math are not in CommonMark and not in 0.1. Text that uses their syntax is read as plain text.
+Struck text is not in CommonMark either. It is that of GitHub Flavored Markdown, with one tilde on each side or with two.
+
+Footnotes, task lists and math are not in CommonMark and not in 0.1. Text that uses their syntax is read as plain text.
 
 ## 4. Validity
 
@@ -390,7 +394,7 @@ A file that parses is valid when all of these also hold:
 ## 5. Limits
 
 - Quotes, list items and directives nest at most 32 deep (`too-deep`).
-- Emphasis, links and inline directives nest at most 32 deep. Deeper markers are text.
+- Emphasis, struck text, links and inline directives nest at most 32 deep. Deeper markers are text.
 - The name of a definition holds at most 999 characters. A longer one names nothing.
 - A formula is at most 255 bytes long, and its brackets and minus signs nest at most 32 deep (`bad-formula`).
 
