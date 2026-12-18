@@ -84,7 +84,7 @@ Style applies to a tree of elements built from the body.
 
 Three inline directives are form fields, and their elements are `field`, `check` and `choice` (section 5.1).
 
-A header cell is a cell of a header row, or of one of the header columns that a `table` directive names.
+A header cell is a cell of a header row, or of one of the header columns that a `table` directive names (section 3.5 of `SPEC.md`).
 
 An element takes its id and classes from its attribute block, and a table row from the block that ends it. A cell has the classes of its column's `column` line, if the table has such lines, so `td.amount` selects the cells of a column that has the class `amount`. A `table` directive and the table it holds are one element, so a table gets its id and classes from the directive, and a table with no directive has none. Any other directive, and any inline directive, may not use the name of another element in this table (`reserved-name`).
 
