@@ -1,6 +1,6 @@
 %PMD-0.1
 %PMD:meta
-title: Invalid sample
+title: An asset that is not in the file
 %PMD:body
 ![A chart](asset:chart)
 %PMD:end

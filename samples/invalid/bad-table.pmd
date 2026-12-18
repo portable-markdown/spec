@@ -1,6 +1,6 @@
 %PMD-0.1
 %PMD:meta
-title: Invalid sample
+title: A row with the wrong number of cells
 %PMD:body
 | a | b |
 |---|---|

@@ -1,6 +1,6 @@
 %PMD-0.1
 %PMD:meta
-title: Invalid sample
+title: A column with too many decimals
 %PMD:body
 ::: table
 :: column {name=qty type=number decimals=12}

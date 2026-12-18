@@ -1,6 +1,6 @@
 %PMD-0.1
 %PMD:meta
-title: Invalid sample
+title: A number with a comma in it
 %PMD:body
 ::: table
 :: column {name=item}

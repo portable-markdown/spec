@@ -1,6 +1,6 @@
 %PMD-0.1
 %PMD:meta
-title: Invalid sample
+title: A formula that names a column the table lacks
 %PMD:body
 ::: table
 :: column {name=qty type=number}

@@ -1,6 +1,6 @@
 %PMD-0.1
 %PMD:meta
-title: Invalid sample
+title: An asset that is not base64
 %PMD:body
 ![Logo](asset:logo)
 %PMD:asset logo image/png base64

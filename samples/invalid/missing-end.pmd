@@ -1,5 +1,5 @@
 %PMD-0.1
 %PMD:meta
-title: Invalid sample
+title: A file that never ends
 %PMD:body
 The file stops before its end marker.

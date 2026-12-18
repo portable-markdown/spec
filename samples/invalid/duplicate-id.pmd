@@ -1,6 +1,6 @@
 %PMD-0.1
 %PMD:meta
-title: Invalid sample
+title: Two headings with one id
 %PMD:body
 # One {#same}
 
