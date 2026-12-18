@@ -241,7 +241,7 @@ The language that a heading, a block, a table row or the meta section states is 
 
 ## 5. Images
 
-An image is an embedded asset with the media type `image/png`, `image/jpeg` or `image/svg+xml`. An image whose size cannot be read, or whose width or height is zero, is an error (`bad-image`).
+An image is an embedded asset with the media type `image/png`, `image/jpeg`, `image/jxl` or `image/svg+xml`. An image whose size cannot be read, or whose width or height is zero, is an error (`bad-image`).
 
 - **Intrinsic size:** one image pixel is 1 `px`. Resolution metadata in the file is ignored.
 - **Colour:** pixel values are taken as sRGB. A colour profile in the file is ignored.
