@@ -152,7 +152,7 @@ A block starts at the first column of its container. Blank lines separate blocks
 | Rule | Three or more hyphens, asterisks or underscores, all the same, and nothing else on the line but spaces or tabs between them or after them: `---`, `***`, `_ _ _`. |
 | Directive | `::: name {attributes}`, closed by a line of three or more colons. The content is blocks. Directives nest. |
 | Leaf directive | `:: name {attributes}` on one line, with no content. |
-| Definition | `[name]: target "title"` at the start of a paragraph. It gives a name to a target, for the links and the images by reference of section 3.3. It is no block of the document, and nothing of it is shown. |
+| Definition | `[name]: target "title"` at the start of a paragraph. It gives a name to a target, for the links and the images by reference of section 3.3. It is no block of the document, and nothing of it is shown. A document with one that no link and no image names, or with a second one of a name, is not valid (section 4). |
 | HTML | A line that starts as an HTML block of CommonMark starts: with a tag such as `<div>` or `</div>`, with `<!--`, with `<?`, with `<!` and a letter, or with `<![CDATA[`. The block is its lines as they are written. A document that holds one is not valid (section 4). |
 
 Rules that differ from CommonMark:
@@ -357,7 +357,7 @@ A formula reads the numbers as the cells hold them, not as other formulas would 
 
 PMD 0.1 reads every example of the CommonMark 0.31.2 specification as CommonMark reads it. The differences that are known are below. They are of this version, for a later one to close or to keep as stated exceptions, and the list may not be complete.
 
-Some of what CommonMark reads is not valid in a document: HTML, a code block with no closing line, an image that is not an asset of the file, a link with no scheme that is not to a place in the body (section 4).
+Some of what CommonMark reads is not valid in a document: HTML, a code block with no closing line, a definition that nothing names or that is the second of its name, an image that is not an asset of the file, a link with no scheme that is not to a place in the body (section 4).
 
 HTML is read where CommonMark reads it, but for the two things that section 3.1 says of where a block of HTML ends. PMD 0.1 gives it no meaning, and a document that holds it is not valid (`raw-html`, section 4).
 
@@ -383,6 +383,7 @@ A file that parses is valid when all of these also hold:
 - **Other links:** every other target has a URL scheme (`relative-link`).
 - **HTML:** the body and the comments hold no HTML, neither as a block nor in a line (`raw-html`). A backslash before the `<` makes text of it.
 - **Code blocks:** every code block that starts with a line of backticks or tildes has its closing line (`unclosed-fence`).
+- **Definitions:** a link or an image names every definition (`unused-definition`), and no name has a second definition (`duplicate-definition`), so that the file holds no target that the document does not show. Names are compared as section 3.1 says, and the definitions of the comments are apart from those of the body.
 
 ## 5. Limits
 
