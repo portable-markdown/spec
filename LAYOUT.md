@@ -393,7 +393,7 @@ Layout gives each link its place on the pages, so that a viewer can take the rea
 
 ### 7.1 Lists
 
-A list item is a box that holds the item's blocks. The space between its blocks follows section 4, so an item's first paragraph has no margin above it.
+A list item is a box that holds the item's blocks. The space between its blocks follows section 4, so an item's first paragraph has no margin above it. An item that holds no block is as tall as one line of its own text: its content is one row of the item's line height that holds nothing.
 
 A list item's marker is text in the item's own font: `•` (U+2022) for `disc`, and the item's number followed by a full stop for `decimal`. Numbers count up from the list's start, or from 1 in a bulleted list. With `none` there is no marker.
 
