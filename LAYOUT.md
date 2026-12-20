@@ -82,7 +82,7 @@ Style applies to a tree of elements built from the body.
 | Emphasis, strong, struck text, code span, link, image | `em`, `strong`, `del`, `code`, `a`, `img` |
 | Inline directive | An element named after the directive |
 
-Three inline directives are form fields, and their elements are `field`, `check` and `choice` (section 5.1).
+Three inline directives are form fields, and their elements are `field`, `check` and `choice` (section 5.1). The box of a list item is an element `check` as well, in the item's `li`, with no id and no class (section 7.1).
 
 A header cell is a cell of a header row, or of one of the header columns that a `table` directive names.
 
@@ -231,7 +231,7 @@ A part is known by a line of the body, counted from 1 as the `at` of a comment c
 - **Markers:** the marker of a list item is known by the line the item starts on. Where items start on one line, as in `- - a`, each marker is stated by itself, and that of the outer item comes first.
 - **No part:** what layout adds to a page is of no part of the body. That is the text of the margin boxes (section 3.6), and a header row where it is painted again (section 8.3).
 
-Rectangles are of no part: they are backgrounds, borders and lines, and say nothing.
+Rectangles are of no part: they are backgrounds, borders and lines, and say nothing. The box of a list item is rectangles as well (section 7.1). What it says is in the body: that the item has a box, and whether it is ticked.
 
 ### 4.3 Language of a passage
 
@@ -400,6 +400,10 @@ A list item's marker is text in the item's own font: `•` (U+2022) for `disc`, 
 The marker is laid out as text with the item's direction, in the list's start padding. It ends half an em before the start edge of the item's content, and halving the em rounds down. It sits on the baseline of the item's first line. If the item does not start with a line of text, the marker sits where the baseline of a line of the item's own text would be, at the top of the item.
 
 A marker wider than the space before the item overflows toward the start side. It never moves the item's content.
+
+An item with a box (section 3.1 of `SPEC.md`) has the box where its marker would be, and no marker, whatever `list-style-type` is. The box is an element `check` in the item, and it is drawn as the `check` of a form is (section 5.1): a square as wide as the check's `width`, or as 0.8em of its font size if that is `auto`, with its background and its borders inside it, and with a square in its `color` if the box is ticked. A percentage is a share of the width of the item's content, and a box wider than that content is made as wide as it. The box ends where a marker would end, half an em of the item's font size before the start edge of the item's content, and its bottom is on the baseline that a marker would sit on. Like a marker, it never moves the item's content.
+
+The box is no form field. The layout gives no box with a name for it, and a viewer puts no control over it. Its rectangles come first among what the item's first line holds, and they are of no part of the body (section 4.2).
 
 ### 7.2 Tables
 
