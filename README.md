@@ -18,6 +18,8 @@ This repository holds the specification of the format. It is a draft: anything h
 
 The reference implementation is [`pmd-rs`](https://github.com/portable-markdown/pmd-rs).
 
+[`pmd-blood`](https://github.com/portable-markdown/pmd-blood) is a port of its version 0.1.0 to the language [Blood](https://blood-lang.org).
+
 ## Licence
 
 MIT. See [`LICENSE`](LICENSE).
