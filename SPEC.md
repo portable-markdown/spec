@@ -362,7 +362,7 @@ A formula reads the numbers as the cells hold them, not as other formulas would 
 
 PMD 0.1 reads every example of the CommonMark 0.31.2 specification as CommonMark reads it. The differences that are known are below. They are of this version, for a later one to close or to keep as stated exceptions, and the list may not be complete.
 
-Some of what CommonMark reads is not valid in a document: HTML, a code block with no closing line, a definition that nothing names or that is the second of its name, an image that is not an asset of the file, a link with no scheme that is not to a place in the body (section 4).
+Some of what CommonMark reads is not valid in a document: HTML, a code block with no closing line, a definition that nothing names or that is the second of its name, an image that is not an asset of the file, a link with no scheme that is not to a place in the body, hidden text (section 4).
 
 Tables are not in CommonMark. They are those of GitHub Flavored Markdown, read as it reads them. Three kinds of row are read as there and are not valid here (`bad-table`, section 4): a row with fewer or more cells than the table has columns, a row or a delimiter row without a pipe at its start or at its end, and a line of text straight after a table, which is a row of it. Two things differ. Only the last of several rows above a delimiter row is a header row there, where here each of them that starts and ends with a pipe is one. And an attribute block after the last pipe of a row is the row's here, where it is a cell there.
 
@@ -395,6 +395,7 @@ A file that parses is valid when all of these also hold:
 - **HTML:** the body and the comments hold no HTML, neither as a block nor in a line (`raw-html`). A backslash before the `<` makes text of it.
 - **Code blocks:** every code block that starts with a line of backticks or tildes has its closing line (`unclosed-fence`).
 - **Definitions:** a link or an image names every definition (`unused-definition`), and no name has a second definition (`duplicate-definition`), so that the file holds no target that the document does not show. Names are compared as section 3.1 says, and the definitions of the comments are apart from those of the body.
+- **Hidden text:** the file holds no three invisible characters in a row, and no tag character that is not in the emoji of a flag (`hidden-text`). A program would read them, and a person sees them neither on a page nor in the file. An invisible character has the property `Default_Ignorable_Code_Point` of Unicode 16.0.0 and not the property `Bidi_Control`. An emoji or a word may need one, or two in a row. The tag characters are U+E0000 to U+E007F. The emoji of a flag is U+1F3F4, then three to seven tag characters that stand for small letters or digits, then U+E007F, and its tag characters do not count as invisible. The rule holds for the file as it is written. It also holds for the text of each paragraph, heading and cell of the body and of the comments (section 2.4), where `&#x200B;` is an invisible character and no markup parts one from the next, and for every target, title, alternative text and info string there as it is read.
 
 ## 5. Limits
 
