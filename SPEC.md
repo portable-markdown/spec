@@ -62,10 +62,10 @@ A date is a real date of the Gregorian calendar, which holds here for every year
 
 ### 2.2 Assets
 
-An asset id matches `[a-z0-9][a-z0-9._-]*` and is unique in the file. The encoding is one of:
+An asset id matches `[a-z0-9][a-z0-9._-]*` and is unique in the file. The media type is two names with a slash between them, such as `image/png`. Each is written as [RFC 6838](https://www.rfc-editor.org/rfc/rfc6838#section-4.2) says, and there are no parameters after them. The case of the letters does not count: `font/TTF` is `font/ttf`. The encoding is one of:
 
 - `utf8`: the content is the asset's text, as written.
-- `base64`: standard alphabet, padded. Line breaks are ignored.
+- `base64`: standard alphabet, padded, with zeros in the bits that are left over before the padding. Line breaks are ignored.
 
 The body refers to an asset as `asset:<id>`.
 
