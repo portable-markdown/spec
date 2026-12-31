@@ -328,7 +328,7 @@ A formula is the value of an `is` attribute, in one of two places:
 
 A header row has no `name`, no `is` and no `for` (`bad-table`). A row has a formula only in a `table` directive with `column` lines, and it has `is` and `for` together. In a table with no directive around it, each of the two is an error on every row, a header row too (`bad-formula`), and a `name` has no meaning. A `for` names each column once, and the row has a cell of its own in each: not one that is joined to another (`bad-formula`).
 
-A formula is written by this grammar. Spaces may stand between its parts, but not inside a number or a name.
+A formula is written by this grammar. Spaces may stand between its parts and at both of its ends, but not inside a number or a name. A tab is no space here.
 
 ```
 formula  = term { ( "+" | "-" ) term }
@@ -341,7 +341,7 @@ function = ( "sum" | "count" | "min" | "max" ) "(" "above" ")"
          | "round" "(" formula "," digit ")"
 ```
 
-A `cell` names one cell, which must be in a number column:
+A `cell` names one cell, which must be in a number column (`bad-formula`):
 
 - **In a column's formula,** `name` is the cell of the column with that name, in the row being checked.
 - **In a row's formula,** `name` is the cell of the row with that name, in the column being checked.
@@ -351,12 +351,12 @@ A `cell` names one cell, which must be in a number column:
 
 The value of a formula is worked out exactly:
 
-- **Numbers:** every value is a fraction, so `1 / 3 * 3` is exactly 1. A number written in a formula has at most 18 digits. Written in lowest terms, the numerator and the denominator of every value are below 10^18, the values in the middle of a formula included.
+- **Numbers:** every value is a fraction, so `1 / 3 * 3` is exactly 1. A number written in a formula has at most 18 digits. `+` and `-` are worked out from left to right, and so are `*` and `/`. Written in lowest terms, the numerator, without its sign, and the denominator of every value are below 10^18, the values in the middle of a formula included. A `sum` is one value: the limit does not hold for what its cells add up to on the way.
 - **No value:** a cell that is empty has no value. A formula that reads one has no value, and neither has one that divides by zero.
 - **Functions:** `sum` adds the cells of `above` that are not empty, and is 0 if there are none. `count` is how many there are. `min` and `max` are the least and the greatest of them, and have no value if there are none. `abs(x)` is `x` without its sign. `round(x, n)` is `x` rounded to `n` decimals.
 - **Rounding:** a formula's value is rounded once, at the end, to the `decimals` of the column of the cell being checked. A value exactly half way between two numbers goes to the one further from zero, so 0.125 is 0.13 with two decimals and -0.125 is -0.13. `round` rounds the same way.
 
-The cell must then hold exactly the rounded value, written as this section writes numbers. If the formula has no value, the cell must be empty. A formula that cannot be read, or that names a cell the table does not have, is an error (`bad-formula`). So is one that meets a number too large, in a value or in a rounded result of more than 18 digits.
+The cell must then hold exactly the rounded value, written as this section writes numbers. If the formula has no value, the cell must be empty. A formula that cannot be read, or that names a cell the table does not have, is an error (`bad-formula`). So is one that meets a number too large: a value beyond the limit, also where another part of the formula has no value, or a rounded result for the cell of more than 18 digits.
 
 A formula reads the numbers as the cells hold them, not as other formulas would give them. In the example, the VAT is checked against the subtotal that the file states, and the subtotal against the two lines above it. Each cell is therefore checked by itself: no formula has to be worked out before another, and a document is valid exactly when every stated number agrees with its formula. Because every cell holds a number that is already rounded, a sum of cells never differs from its total by a rounding error.
 
