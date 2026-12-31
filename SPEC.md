@@ -115,24 +115,24 @@ After returns. See [the method](#method).
 
 | Attribute | Meaning |
 |:--|:--|
-| `by` | Who wrote the comment. Every comment has one. |
+| `by` | Who wrote the comment. Every comment has one, and it is not empty. |
 | `date` | When it was written, as the `date` meta key is written. |
-| `at` | The comment is about the block that starts on this line of the body. Line 1 is the line after `%PMD:body`. Where several blocks start on one line, as a list and the first paragraph of its first item do, it is the innermost of them. |
-| `quote` | The comment is about this passage of the block named by `at`: the first place where the block's text has exactly these characters. A viewer highlights the passage. |
+| `at` | The comment is about the block that starts on this line of the body. Line 1 is the line after `%PMD:body`. Where several blocks start on one line, as a list and the first paragraph of its first item do, it is the innermost of them. A list item and a row of a table are not blocks. |
+| `quote` | The comment is about this passage of the block named by `at`: the first place where the block's text has exactly these characters. It is not empty. A viewer highlights the passage. |
 | `re` | The comment is a reply to the comment with this id. A reply has no `at` and no `quote`. |
 
 A comment with neither `at` nor `re` is about the whole document. A comment with no content, written as a leaf directive, is a highlight when it has a `quote`.
 
-A `quote` needs a block that is a paragraph, a heading or a table. In a table, the cells are searched one after another, the header row first, and the passage is in the first cell that has it. The text of a paragraph, a heading or a cell is:
+A `quote` needs a block that is a paragraph, a heading or a table. The table in a `table` directive starts on a line of its own, and `at` names that line and not the line of the directive. In a table, the cells are searched one after another, the header row first, and the passage is in the first cell that has it. The text of a paragraph, a heading or a cell is:
 
 - the characters of its text and of its code spans, without any markup;
-- with every run of spaces, tabs and line ends as one space, and no space at the start, at the end, or on either side of a hard break;
+- with every run of spaces, tabs and line ends as one space, also where one is written by its name or its number, such as `&#10;`, and no space at the start, at the end, or on either side of a hard break;
 - with a hard break as a line feed (U+000A);
 - with each image, form field and page reference as one object replacement character (U+FFFC).
 
 A quote holds neither of those two characters, so a passage never runs across a hard break, an image, a field or a page reference.
 
-Comments are a layer over the document. Adding, changing or removing one changes the comments section and nothing else, and no comment moves a line or a page. A file with a layout section is the exception, as it is for a form: the section holds the places of the comments (section 10.3 of `LAYOUT.md`). A comment cannot hold a form field or a page reference.
+Comments are a layer over the document. Adding, changing or removing one changes the comments section and nothing else, and no comment moves a line or a page. A file with a layout section is the exception, as it is for a form: the section holds the places of the comments (section 10.3 of `LAYOUT.md`). A comment cannot hold a form field or a page reference (`bad-comment`). A `comment` directive in the content of a comment has no meaning.
 
 ## 3. Body
 
@@ -378,7 +378,7 @@ Footnotes and math are not in CommonMark and not in 0.1. Text that uses their sy
 
 A file that parses is valid when all of these also hold:
 
-- **Ids:** no two headings, directives or table rows share an id, inline directives included (`duplicate-id`). The ids of comments count with those of the body.
+- **Ids:** no two headings, directives or table rows share an id, inline directives included (`duplicate-id`). The ids in the comments section, those in the content of a comment too, count with those of the body.
 - **Images:** every image target is `asset:<id>` (`external-image`).
 - **Assets:** every `asset:<id>` target names an asset in the file (`unknown-asset`), and every base64 asset decodes (`bad-base64`).
 - **Meta:** every line is an entry, a key that allows one entry has at most one, a `date` is a date, and a `lang` is a language tag (`bad-meta`).
