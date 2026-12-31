@@ -401,10 +401,10 @@ A file that parses is valid when all of these also hold:
 
 ## 5. Limits
 
-- Quotes, list items and directives nest at most 32 deep (`too-deep`).
-- Emphasis, struck text, links and inline directives nest at most 32 deep. Deeper markers are text.
+- Quotes, list items and directives nest at most 32 deep (`too-deep`). A leaf directive does not count, since it holds nothing.
+- Emphasis, struck text, links and inline directives nest at most 32 deep, counted from the outside. Deeper markers are text. Images, and directives with no brackets, do not count.
 - The name of a definition holds at most 999 characters. A longer one names nothing.
-- A formula is at most 255 bytes long, and its brackets and minus signs nest at most 32 deep (`bad-formula`).
+- A formula is at most 255 bytes long, and its brackets and minus signs nest at most 32 deep (`bad-formula`). The two are counted together. The brackets of a function count, and a minus between two terms does not.
 
 ## 6. Open questions
 
