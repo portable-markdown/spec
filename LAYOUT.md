@@ -50,7 +50,7 @@ A number has at most four decimal places. A written length is converted exactly 
 
 ## 3. Style section
 
-The style section uses CSS syntax and a closed subset of CSS. Anything outside the subset is an error (`bad-style`): an unknown property, an unknown selector form or a value a property does not accept. It is never ignored, because ignoring it would let two renderers disagree.
+The style section uses CSS syntax and a closed subset of CSS. Anything outside the subset is an error (`bad-style`): an unknown property, an unknown selector form or a value a property does not accept. It is never ignored, because ignoring it would let two renderers disagree. The case of letters counts, as it does not in CSS: each name and keyword of the subset is written as it is in this document, so `COLOR` is no property and `url(ASSET:x)` is no value of `src`. Only the digits of a colour can have either case.
 
 ```css
 @font-face { font-family: "Source Serif"; src: url(asset:serif-regular); font-weight: 400; font-style: normal; }
