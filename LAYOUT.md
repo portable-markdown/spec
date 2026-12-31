@@ -92,7 +92,7 @@ Every element has a fixed role: `em`, `strong`, `del`, `code`, `a`, `img` and th
 
 ### 3.2 Selectors
 
-A selector is a type (`p`), a class (`.wide`), an id (`#intro`), a compound of those (`h1.cover`), or compounds joined by the descendant combinator (`blockquote p`). Selectors may be grouped with commas. There are no pseudo-classes, pseudo-elements or attribute selectors.
+A selector is a type (`p`), a class (`.wide`), an id (`#intro`), a compound of those (`h1.cover`), or compounds joined by the descendant combinator (`blockquote p`). The name of a class or an id in a selector is made of letters, digits, `_` and `-`. It does not start with `0` to `9`, as in CSS, nor with `-`. Letters and digits are those that an id can have (section 3.2 of `SPEC.md`). So a class with a `:` in it, and one such as `2col` or `-wide`, cannot be selected. Selectors may be grouped with commas. There are no pseudo-classes, pseudo-elements or attribute selectors.
 
 Specificity is counted as in CSS: ids, then classes, then types. Between rules of equal specificity the later one wins. The default stylesheet (section 9) comes before the document's style. There is no `!important`.
 
