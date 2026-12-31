@@ -8,7 +8,7 @@ Version 0.1 specifies the container and the body dialect. The style and layout s
 
 ## 1. Encoding
 
-- UTF-8, with no byte order mark.
+- UTF-8, with no byte order mark. Bytes that are not UTF-8 are an error, and so is a byte order mark.
 - Lines end with LF. A carriage return anywhere in the file is an error.
 - The file extension is `.pmd`.
 
@@ -25,9 +25,9 @@ Hello.
 %PMD:end
 ```
 
-The first line is `%PMD-<major>.<minor>`. After it, every line that begins with `%PMD:` is a section marker, wherever it appears. Sections can therefore be found without parsing what is inside them. A section's content is the lines between its marker and the next marker.
+The first line is `%PMD-<major>.<minor>`, two whole numbers with no zero before another digit. After it, every line that begins with `%PMD:` is a section marker, wherever it appears. Sections can therefore be found without parsing what is inside them. A section's content is the lines between its marker and the next marker. The line feed that ends the last of them is not part of the content, so a section whose content ends with a line feed has an empty line at its end.
 
-Sections appear in this order:
+The first marker is on the second line of the file. A marker is written as the table shows it, with one space before each argument and nothing after the last. Sections appear in this order:
 
 | Marker | Required | Content |
 |:--|:--|:--|
@@ -38,7 +38,7 @@ Sections appear in this order:
 | `%PMD:layout` | no | Where layout put every word and box (section 10 of `LAYOUT.md`) |
 | `%PMD:form` | no | The values of the form fields |
 | `%PMD:comments` | no | What readers wrote about the document |
-| `%PMD:signature <arguments>` | no | Reserved |
+| `%PMD:signature <arguments>` | no | Reserved. The arguments may be left out, and the space with them |
 | `%PMD:end` | yes | Nothing. It is the last line, followed by a newline |
 
 No content line may begin with `%PMD:`. In body text, write `\%PMD:`. A code block shows such a line in the same way (section 3.1).
