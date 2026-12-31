@@ -67,7 +67,7 @@ An asset id matches `[a-z0-9][a-z0-9._-]*` and is unique in the file. The media 
 - `utf8`: the content is the asset's text, as written.
 - `base64`: standard alphabet, padded, with zeros in the bits that are left over before the padding. Line breaks are ignored.
 
-The body refers to an asset as `asset:<id>`.
+The body refers to an asset as `asset:<id>`. The case of the letters in `asset:` does not count, as [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986#section-3.1) says of every scheme, but in the id it does: `ASSET:logo` is `asset:logo`, and `asset:Logo` names no asset.
 
 ### 2.3 Form
 
@@ -385,7 +385,7 @@ A file that parses is valid when all of these also hold:
 - **Assets:** every `asset:<id>` target names an asset in the file (`unknown-asset`), and every base64 asset decodes (`bad-base64`).
 - **Meta:** every line is an entry, a key that allows one entry has at most one, a `date` is a date, and a `lang` is a language tag (`bad-meta`).
 - **Attributes:** a `lang` attribute is a language tag, an `id` attribute is an id and the only one of its block, and a `class` attribute holds nothing but classes (`bad-attribute`).
-- **Internal links:** every `#id` target names an id in the body (`unknown-id`).
+- **Internal links:** every `#id` target names an id in the body (`unknown-id`). The two are compared character by character, once the target is read as section 3.3 says. `%` is not decoded: `#%61` does not name the id `a`.
 - **Fields:** every `field`, `check` and `choice` inline directive has a `name` and no content, and a `choice` has a `value` that is not empty. A name belongs to one `field`, to one `check`, or to the `choice`s of one group, whose values all differ (`bad-field`).
 - **Form:** every line of the form section is an entry, every entry names a field of the body, and no name has two entries. The value of a check is `yes` or `no`, and the value of a group of choices is the `value` of one of them (`bad-form`).
 - **Comments:** the comments section follows the rules of section 2.4: only `comment` directives, each with a `by`, a `date` that is a date, an `at` that names a line where a block starts, a `quote` that is in that block's text, and a `re` that names another comment (`bad-comment`). Links and images in a comment are checked as those of the body are.
@@ -393,7 +393,7 @@ A file that parses is valid when all of these also hold:
 - **Formulas:** every formula follows the grammar of section 3.5 and names cells its table has (`bad-formula`), and every cell that a formula is about holds what the formula gives (`wrong-value`).
 - **Layout:** a layout section is written as section 10 of `LAYOUT.md` says (`bad-layout`), for a layout version the program knows (`unsupported-layout`), and the faces and images it names are assets of the file (`bad-layout`). Whether it is the layout of the document is for a program that lays the document out (`stale-layout`).
 - **Page references:** every `page` inline directive has an `of` attribute and no content (`bad-directive`), and its `of` names an id in the body (`unknown-id`).
-- **Other links:** every other target has a URL scheme (`relative-link`).
+- **Other links:** every other target has a URL scheme (`relative-link`). A scheme is written as [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986#section-3.1) says: a letter, then letters, digits, `+`, `-` and `.`, all of ASCII, and a colon after them.
 - **HTML:** the body and the comments hold no HTML, neither as a block nor in a line (`raw-html`). A backslash before the `<` makes text of it.
 - **Code blocks:** every code block that starts with a line of backticks or tildes has its closing line (`unclosed-fence`).
 - **Definitions:** a link or an image names every definition (`unused-definition`), and no name has a second definition (`duplicate-definition`), so that the file holds no target that the document does not show. Names are compared as section 3.1 says, and the definitions of the comments are apart from those of the body.

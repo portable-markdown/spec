@@ -383,7 +383,7 @@ A quote that is not in its block's text is an error (`bad-comment`), as it is fo
 
 ### 6.10 Links
 
-Layout gives each link its place on the pages, so that a viewer can take the reader where the link leads. A link of the body leads to its target. A page reference (section 8.4) is a link as well, and leads to `#` and the id it names.
+Layout gives each link its place on the pages, so that a viewer can take the reader where the link leads. A link of the body leads to its target. A page reference (section 8.4) is a link as well, and leads to `#` and the id it names. The layout takes a target as it is read (section 3.3 of `SPEC.md`) and changes nothing in it: `ASSET:plan` and `HTTPS://example.org` keep their capitals.
 
 - **Place:** a box on every line that holds part of the link's content. Across, the box runs from the left end of the content's first glyph, space or inline box on the line to the right end of its last, without spaces that hang at the end of the line. Up and down, it runs as the background of the link's element would (section 6.8).
 - **Painting:** nothing is painted for a link. How a link looks is what the style gives its element. Among the items of a line, the boxes of its links come after the places of its comments and before its text.
