@@ -286,7 +286,7 @@ Text layout applies to the inline content of `p`, `h1` to `h6`, `th`, `td` and `
 
 ### 6.1 Preparing the text
 
-- **Spaces:** a soft break becomes one space. Runs of spaces and tabs collapse to one space. Spaces at the start and end of the block are removed.
+- **Spaces:** a soft break becomes one space, and so does a line feed, which text has only where it is written by its name or its number. Runs of spaces and tabs collapse to one space. Spaces at the start and end of the block are removed.
 - **Code blocks:** in `pre`, spaces and line ends are kept. A line end forces a new line. A tab advances to the next multiple of eight space widths from the start of the line.
 - **Hard breaks:** a hard break forces a new line.
 
@@ -629,9 +629,9 @@ The section is there for three readers:
 
 Each line of the section is one record: a name, then its values, with one space between each two. There are no other spaces, no empty lines and no comments.
 
-- **Number:** a whole number of units (section 2): digits, with `-` before them if it is below zero. There is no `+` and no zero before another digit, and zero is `0`.
+- **Number:** a whole number of units (section 2): digits, with `-` before them if it is below zero. There is no `+` and no zero before another digit, and zero is `0`. It has at most 15 digits. A width, a height and a font size are not below zero, and the width and the height of a page are above it. The numbers of a version, a face, a line, a cell, a heading and a comment are written in the same way, and are not below zero.
 - **Colour:** six hexadecimal digits for red, green and blue, with letters in lower case.
-- **Word:** text with at least one character. A space in it is written `\s` and a backslash `\\`.
+- **Word:** text with at least one character. A space in it, which is U+0020 and nothing else, is written `\s` and a backslash `\\`. Every other character is written as it is, a tab too. An id, a name, a value, a target, a label and an asset are words too. A target holds no control character (section 6.10).
 
 Places are measured from the top left corner of the page, across and down. A baseline is given by how far down it is.
 
@@ -639,7 +639,7 @@ Places are measured from the top left corner of the page, across and down. A bas
 |:--|:--|
 | `version <n>` | The layout version (section 1.1). It is the first line. |
 | `face <asset>` | A font face, by the id of its font asset. The faces follow the version, and are numbered from 0 in the order they stand in. |
-| `page <width> <height> <label>` | A page of that size starts. The label is the page's number as section 3.7 writes it. The records up to the next `page` are on this page. |
+| `page <width> <height> <label>` | A page of that size starts. The label is the page's number as section 3.7 writes it. The records up to the next `page` are on this page. There is at least one page. |
 | `rect <x> <y> <width> <height> <colour>` | A filled rectangle. Backgrounds, borders, underlines, lines through text and the highlights of quoted passages are all rectangles. |
 | `font <face> <size> <colour> <features>` | The font of the words and the form fields that follow on the page: the number of a face, the font size, the colour of the text, and then any number of features. |
 | `text <baseline> <x> <word> ...` | Words on one baseline, in the font in force. Each word comes after the place of its left end. |
@@ -653,7 +653,7 @@ Places are measured from the top left corner of the page, across and down. A bas
 | `marker <line>` | As `block`, for the marker of the list item that starts on that line. |
 | `lang <tag>` | The language that an inline element gives the words and images that follow on the page (section 4.3), as a language tag. `lang` with no tag ends it: what follows is in the language of its part. A page starts with none in force. Nothing is painted for it. |
 
-A feature is written `<tag>=<value>`, as in `tnum=1` or `liga=0`. A `font` record lists the features that `font-feature-settings` sets, after `liga=0 clig=0 calt=0` if the words are in `pre` or `code` (section 6.4). They apply in the order written, on top of the features that are on by default.
+A feature is written `<tag>=<value>`, as in `tnum=1` or `liga=0`. The tag has four characters from U+0020 to U+007E, and the value is a whole number from 0 to 4294967295. A `font` record lists the features that `font-feature-settings` sets, after `liga=0 clig=0 calt=0` if the words are in `pre` or `code` (section 6.4). They apply in the order written, on top of the features that are on by default.
 
 A word is one shaping unit (section 6.4). A viewer shapes it by itself, from left to right, with the face and the features of the font in force, and places its glyphs by section 6.5 from the word's left end on the baseline. Nothing else is needed to paint the word as layout placed it.
 
@@ -689,7 +689,7 @@ A layout has exactly one layout section, so that comparing two of them is compar
 
 ### 10.3 Using the section
 
-A program that reads the section checks its form (`bad-layout`) and its version (`unsupported-layout`), and that every face names a font asset and every image an image asset (`bad-layout`). That much needs no layout.
+A program that reads the section checks its form (`bad-layout`) and its version (`unsupported-layout`), and that every face names a font asset and every image an image asset (`bad-layout`). That much needs no layout. The form of the section is what section 10.1 says, with a `font` record before the first word or form field of every page. Whether the section keeps the other rules of section 10.2 is found by verifying.
 
 - **Verifying:** a verifier lays the document out, writes the section that this gives, and compares it with the section in the file. Any difference is an error (`stale-layout`).
 - **Viewing:** a viewer paints the records and takes them at their word. The words in the section repeat text of the body, so a file can be made whose section shows something that its body does not say. Only verifying finds that. A viewer that has not verified a file should not show it as verified, and a program that wants what the document says reads the body, never the section. A program that can lay the document out verifies before it writes the pages for someone else, as a PDF or as pictures, and writes nothing if the section is stale, unless it is asked for the pages as they are recorded.
