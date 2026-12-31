@@ -378,7 +378,7 @@ Footnotes and math are not in CommonMark and not in 0.1. Text that uses their sy
 
 ## 4. Validity
 
-A file that parses is valid when all of these also hold:
+Whether a file is valid is the same for every program that knows its layout version. What a checker says of a file that is not may differ: how many errors one mistake gives, and which line of a block an error names. A file that parses is valid when all of these also hold:
 
 - **Ids:** no two headings, directives or table rows share an id, inline directives included (`duplicate-id`). The ids in the comments section, those in the content of a comment too, count with those of the body.
 - **Images:** every image target is `asset:<id>` (`external-image`).
