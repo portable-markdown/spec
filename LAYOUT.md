@@ -659,7 +659,7 @@ A word is one shaping unit (section 6.4). A viewer shapes it by itself, from lef
 
 The records of a page are in painting order: a record is painted over the ones before it.
 
-This is the layout section of a page with a heading and one line of text:
+This is the layout section of a document whose body is the heading `# Invoice 2026-0412 {#top}`, an empty line and `Due in 30 days.`, with headings of 20 pt:
 
 ```
 %PMD:layout
@@ -668,11 +668,13 @@ face serif-regular
 face serif-bold
 page 595276 841890 1
 anchor 70866 70866 top
+heading 70866 70866 0
+block 1
 font 1 20000 000000
 text 90626 70866 Invoice 150846 2026-0412
+block 3
 font 0 11000 000000
-text 118834 70866 Due 93611 in 107086 30 124325 days.
-rect 70866 120466 66934 550 000000
+text 118834 70866 Due 94593 in 108068 30 123226 days.
 ```
 
 ### 10.2 One way to write a layout
