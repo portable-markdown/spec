@@ -253,21 +253,21 @@ Order lines, net of VAT.
 
 The directive holds, in this order, and nothing else (`bad-table`):
 
-- **Columns:** `column` leaf directives, one for each column of the table, in the order of the columns. There may be none at all.
+- **Columns:** `column` leaf directives, one for each column of the table, in the order of the columns. There may be none at all. Another number of them is an error, and so is one that comes after the table or the caption, or that holds something (`bad-column`).
 - **Table:** exactly one table.
 - **Caption:** one paragraph, before the table or after it.
 
-The `header-columns` attribute of the directive says how many columns, counted from the first, hold the headers of their rows. It is a whole number from 0, which is the default, to the number of columns.
+The `header-columns` attribute of the directive says how many columns, counted from the first, hold the headers of their rows. It is a whole number from 0, which is the default, to the number of columns, written in digits with no zero before another (`bad-table`).
 
-A `column` line has these attributes, all optional. It may have classes. It has no id and no other attribute (`bad-column`).
+A `column` line has these attributes, all optional. It may have classes. It has no id and no other attribute, no `lang` either, and it has `decimals` and `unit` only for a number column (`bad-column`).
 
 | Attribute | Value |
 |:--|:--|
 | `name` | A name for the column, matching `[a-z][a-z0-9_]*`. No two columns of a table have the same name. |
 | `type` | What the column's cells hold: `text`, which is the default, `number` or `date`. |
-| `decimals` | For a number column, how many digits each number has after its decimal point: 0, which is the default, to 9. |
-| `unit` | For a number column, what its numbers measure, such as `EUR`, `kg` or `%`. PMD 0.1 does not interpret it. A currency is best given by its ISO 4217 code, and another unit by its UCUM code. |
-| `is` | For a number column, the formula that its cells follow, as described under Formulas below. |
+| `decimals` | For a number column, how many digits each number has after its decimal point, written as one digit: 0, which is the default, to 9. |
+| `unit` | For a number column, what its numbers measure, such as `EUR`, `kg` or `%`. It is not empty (`bad-column`). PMD 0.1 does not interpret it. A currency is best given by its ISO 4217 code, and another unit by its UCUM code. |
+| `is` | For a number column, the formula that its cells follow, as described under Formulas below. On any other column it is an error (`bad-formula`). |
 
 A column's type holds for its cells in the rows below the delimiter row. Header rows are text in every column. A cell that breaks these rules is an error (`bad-cell`):
 
@@ -294,7 +294,7 @@ A cell can take the room of several places of the table, across columns, down ro
 Here `Region` is two rows tall, each year is two columns wide, and so is `no figures`.
 
 - **Where:** only in the table of a `table` directive. In a table with no directive around it, a cell that holds `<` or `^` holds that text.
-- **As text:** in a `table` directive, a cell that is to show `<` or `^` and nothing else is written with an escape: `\<` or `\^`.
+- **As text:** in a `table` directive, a cell that is to show `<` or `^` and nothing else is written with an escape, `\<` or `\^`, or by its name or its number, as `&lt;`.
 - **Chains:** a place that joins a place which itself joins a cell belongs to that cell. A cell two columns wide and two rows tall has `<` after it, and below it a `^` followed by a `<` or by another `^`.
 - **Shape:** the places of a cell make a rectangle with the cell in its first row and first column (`bad-table`). A `<` is never the first cell of a row (`bad-table`).
 - **Header rows:** no cell is partly in the header rows and partly below them. A `^` is neither in the first header row nor in the first row below the delimiter row (`bad-table`).
@@ -324,9 +324,9 @@ A formula says how a number follows from other numbers of its table. The number 
 A formula is the value of an `is` attribute, in one of two places:
 
 - **On a `column` line:** the formula of a number column. It is about the column's cell in every row below the delimiter row that has no formula of its own.
-- **In the attribute block that ends a row:** the formula of a row below the delimiter row. The row's `for` attribute names the columns the formula is about: the names of one or more number columns, with one space between two, as in `for=net` or `for="net gross"`. The formula is about the row's cell in each of them, whether the cell holds a number or nothing. Such a row may also have a `name`, which matches `[a-z][a-z0-9_]*`. No two rows of a table have the same name, and no row has the name of a column (`bad-table`).
+- **In the attribute block that ends a row:** the formula of a row below the delimiter row. The row's `for` attribute names the columns the formula is about: the names of one or more number columns, with one space between two, as in `for=net` or `for="net gross"`. The formula is about the row's cell in each of them, whether the cell holds a number or nothing. A row may also have a `name`, with a formula or without one, which matches `[a-z][a-z0-9_]*`. No two rows of a table have the same name, and no row has the name of a column (`bad-table`).
 
-A header row has no `name`, no `is` and no `for` (`bad-table`). A row has a formula only in a `table` directive with `column` lines, and it has `is` and `for` together. A `for` names each column once, and the row has a cell of its own in each: not one that is joined to another (`bad-formula`).
+A header row has no `name`, no `is` and no `for` (`bad-table`). A row has a formula only in a `table` directive with `column` lines, and it has `is` and `for` together. In a table with no directive around it, each of the two is an error on every row, a header row too (`bad-formula`), and a `name` has no meaning. A `for` names each column once, and the row has a cell of its own in each: not one that is joined to another (`bad-formula`).
 
 A formula is written by this grammar. Spaces may stand between its parts, but not inside a number or a name.
 
