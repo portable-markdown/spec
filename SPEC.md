@@ -45,7 +45,7 @@ No content line may begin with `%PMD:`. In body text, write `\%PMD:`. A code blo
 
 ### 2.1 Meta
 
-One `key: value` entry per line. A key matches `[a-z][a-z0-9-]*`. A value is the rest of the line, trimmed, and is not empty. Keys may repeat, and order is kept.
+One `key: value` entry per line, and no line without one. The line starts with the key, which matches `[a-z][a-z0-9-]*`, and the colon follows the key directly. A value is the rest of the line, trimmed of spaces and tabs, and is not empty. The space after the colon may be left out. Keys may repeat, and order is kept.
 
 These keys have a fixed meaning. Any other key may be used, and has none.
 
@@ -58,7 +58,7 @@ These keys have a fixed meaning. Any other key may be used, and has none.
 | `subject` | What the document is about, in a sentence. | At most one |
 | `keyword` | One keyword or phrase. | Any number, one per keyword |
 
-A date is a real calendar date. A time needs a zone. A language tag is checked for its shape only: two or three letters, then any number of parts of one to eight letters or digits, each after a hyphen.
+A date is a real date of the Gregorian calendar, which holds here for every year from 0000 on. A time has hours, minutes and seconds, from `00:00:00` to `23:59:59`, and no fraction of a second. A time needs a zone: `Z`, or `+` or `-` with hours and minutes, from `00:00` to `23:59`. `T` and `Z` are capital letters. A language tag is checked for its shape only: two or three letters, then any number of parts of one to eight letters or digits, each after a hyphen. The letters and digits are those of ASCII.
 
 ### 2.2 Assets
 
@@ -381,11 +381,11 @@ A file that parses is valid when all of these also hold:
 - **Ids:** no two headings, directives or table rows share an id, inline directives included (`duplicate-id`). The ids of comments count with those of the body.
 - **Images:** every image target is `asset:<id>` (`external-image`).
 - **Assets:** every `asset:<id>` target names an asset in the file (`unknown-asset`), and every base64 asset decodes (`bad-base64`).
-- **Meta:** a key that allows one entry has at most one, a `date` is a date, and a `lang` is a language tag (`bad-meta`).
+- **Meta:** every line is an entry, a key that allows one entry has at most one, a `date` is a date, and a `lang` is a language tag (`bad-meta`).
 - **Attributes:** a `lang` attribute is a language tag (`bad-attribute`).
 - **Internal links:** every `#id` target names an id in the body (`unknown-id`).
 - **Fields:** every `field`, `check` and `choice` inline directive has a `name` and no content, and a `choice` has a `value`. A name belongs to one `field`, to one `check`, or to the `choice`s of one group, whose values all differ (`bad-field`).
-- **Form:** every entry of the form section names a field of the body, and no name has two entries. The value of a check is `yes` or `no`, and the value of a group of choices is the `value` of one of them (`bad-form`).
+- **Form:** every line of the form section is an entry, every entry names a field of the body, and no name has two entries. The value of a check is `yes` or `no`, and the value of a group of choices is the `value` of one of them (`bad-form`).
 - **Comments:** the comments section follows the rules of section 2.4: only `comment` directives, each with a `by`, a `date` that is a date, an `at` that names a line where a block starts, a `quote` that is in that block's text, and a `re` that names another comment (`bad-comment`). Links and images in a comment are checked as those of the body are.
 - **Tables:** every row of a table, the delimiter row among them, starts with a pipe and ends with a pipe, or with an attribute block after one if it is not the delimiter row. Every row is written with as many cells as the table has columns (`bad-table`). Every `table` directive follows the rules of section 3.5: what it holds, how its rows are named and how its cells are joined (`bad-table`), its `column` lines (`bad-column`) and the cells of its typed columns (`bad-cell`).
 - **Formulas:** every formula follows the grammar of section 3.5 and names cells its table has (`bad-formula`), and every cell that a formula is about holds what the formula gives (`wrong-value`).
