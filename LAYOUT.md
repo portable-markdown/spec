@@ -314,7 +314,12 @@ Break opportunities are found with the Unicode line breaking algorithm (UAX #14)
 
 A segment is divided into shaping units. A shaping unit is the longest stretch of a segment with one face, one font size, one script, one embedding level and one set of font features. Characters whose script in Unicode is `Common` or `Inherited`, such as digits, commas and accents, go with any script. Between two scripts they are in the first unit, so `a,б` is shaped as `a,` and `б`. The script of a unit is that of its first character with a script of its own.
 
-Each shaping unit is shaped on its own:
+In each shaping unit, letters that are typed in parts are put together first:
+
+- **In a unit of Hangul:** the characters of a syllable become the one character of that syllable, if the face has a glyph for it. If not, they become its letters, if the face has a glyph for each of them. A syllable has a first letter, a vowel and perhaps a last letter (`Hangul_Syllable_Type` `L`, `V` and `T` in Unicode). These letters never have `calt`. In a syllable they have three features of their own: `ljmo` for the first letter, `vjmo` for the vowel and `tjmo` for the last letter.
+- **In any other unit:** a character with marks after it (general category `M`) is brought into Normalization Form C of Unicode, as far as the face allows. It is taken apart only into parts that the face has glyphs for, and two characters become one only if the face has a glyph for the one.
+
+Each shaping unit is then shaped on its own:
 
 1. Each character maps to a glyph through the face's `cmap` table.
 2. The `GSUB` lookups of the enabled features apply, in lookup order, as the OpenType specification describes.
