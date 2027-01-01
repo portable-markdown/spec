@@ -30,7 +30,16 @@ The rules in this document are layout version 1. The layout version is separate 
 | Reader | Nothing. A program that wants the content parses the body and ignores style. |
 | Compiler | Everything. It runs layout and records the result in the layout section (section 10). |
 | Verifier | Everything. It runs layout again and compares the result with the recorded one. |
-| Viewer | Fonts, shaping (section 6.4), measuring (section 6.5) and the layout section. It paints each word and box where the section says. It does not read the style section, and it does not break lines, size boxes or cut pages. |
+| Viewer | Fonts, shaping (section 6.4), measuring (section 6.5) and the layout section. It paints each word and box where the section says. It does not read the style section, and it does not break lines, size boxes or cut pages. A viewer that shows documents to people should also offer the reading view of section 1.3, for which it reads `direction` in the style section. |
+
+### 1.3 Reading view
+
+A viewer that shows documents to people should offer a reading view beside the pages: the body in one column as wide as the window, in the text size, the spacing and the colours that the person chooses. Two viewers may show it differently. It is outside the guarantee of section 1, and nothing verifies it.
+
+- **Content:** the body as a Reader gets it, with the meta, form and comments sections. Each passage is in the language that section 3.2 of `SPEC.md` gives it, and the reading view takes only `direction` from the style section (section 3.4).
+- **Pages:** the reading view shows where each page starts, with its label (section 3.7), so that a label names the same place in both views. A page starts at the first part of the body (section 4.2), in the order of the body, that its `block` and `marker` records name. If the page before names that part too, the page starts inside it, and the layout does not say where. A page that names no part starts after the parts of the pages before it. The same records lead from a place on a page to its part, and back. A file with no layout section has no pages to show, unless the viewer lays it out as a compiler does.
+- **Text that layout makes:** a page reference shows the label that section 8.4 gives it, if there are pages. A number in a column of numbers is shown as the body writes it or as the person chooses.
+- **Forms and comments:** fields can be filled in, and comments read and added, in the reading view as on the pages, since neither moves anything (sections 5.1 and 6.9).
 
 ## 2. Units
 
