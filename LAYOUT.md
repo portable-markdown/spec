@@ -324,6 +324,11 @@ Each shaping unit is then shaped on its own:
 1. Each character maps to a glyph through the face's `cmap` table.
 2. The `GSUB` lookups of the enabled features apply, in lookup order, as the OpenType specification describes.
 3. The `GPOS` lookups of the enabled features apply in the same way.
+4. Marks and ignorable characters lose their width.
+
+A mark is a glyph that the `GDEF` table of the face puts in the class of marks. In a face without glyph classes, the glyphs of characters of the general category `Mn` count as marks, and all others as base glyphs. In a unit of Hangul, marks keep their width if the face has a `GPOS` table.
+
+Ignorable characters have the property `Default_Ignorable_Code_Point` in Unicode, like a zero width joiner (U+200D) and a soft hyphen. They are not painted. Where a lookup expects another glyph, it passes over theirs, with one exception: U+200C in the input sequence of a `GSUB` lookup is not passed over, so it keeps `f` and `i` from becoming one glyph. The Hangul fillers (U+115F, U+1160, U+3164 and U+FFA0) and U+1BCA0 to U+1BCA3 are not ignorable here.
 
 A unit at an odd level is shaped as right-to-left text, and its glyphs are placed from right to left.
 
