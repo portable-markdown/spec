@@ -330,6 +330,8 @@ A mark is a glyph that the `GDEF` table of the face puts in the class of marks. 
 
 Ignorable characters have the property `Default_Ignorable_Code_Point` in Unicode, like a zero width joiner (U+200D) and a soft hyphen. They are not painted. Where a lookup expects another glyph, it passes over theirs, with one exception: U+200C in the input sequence of a `GSUB` lookup is not passed over, so it keeps `f` and `i` from becoming one glyph. The Hangul fillers (U+115F, U+1160, U+3164 and U+FFA0) and U+1BCA0 to U+1BCA3 are not ignorable here.
 
+Older faces keep their kerning in a table of its own. Where the `GPOS` table has no `kern` feature for the script, or there is no such table, the pairs of the face's `kern` table apply in the place of that feature. Marks and ignorable characters between the two glyphs of a pair are passed over.
+
 A unit at an odd level is shaped as right-to-left text, and its glyphs are placed from right to left.
 
 The features enabled by default are `rvrn`, `ccmp`, `locl`, `rlig`, `rclt`, `liga`, `clig`, `calt`, `kern`, `dist`, `curs`, `abvm`, `blwm`, `mark` and `mkmk`. `font-feature-settings` adds to or removes from that set.
