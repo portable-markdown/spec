@@ -20,7 +20,12 @@ The reference implementation is [`pmd-rs`](https://github.com/portable-markdown/
 
 [`pmd-blood`](https://github.com/portable-markdown/pmd-blood) is a port of its version 0.1.0 to the language [Blood](https://blood-lang.org).
 
-[`pmd-ts`](https://github.com/portable-markdown/pmd-ts) is a reader in TypeScript, written from this specification and not from `pmd-rs`. It gives the content of a file and the errors in it, and does not lay out pages.
+Four readers were written from this specification and not from `pmd-rs`. Each gives the content of a file and the errors in it, and does not lay out pages:
+
+- [`pmd-ts`](https://github.com/portable-markdown/pmd-ts) in TypeScript
+- [`pmd-py`](https://github.com/portable-markdown/pmd-py) in Python
+- [`pmd-swift`](https://github.com/portable-markdown/pmd-swift) in Swift
+- [`pmd-kotlin`](https://github.com/portable-markdown/pmd-kotlin) in Kotlin, which Java can use too
 
 ## Licence
 
